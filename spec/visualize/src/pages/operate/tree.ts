@@ -1,8 +1,16 @@
 /** "min" is the leftmost node pointer of a level, which counts as smaller than any key. */
 export type Key = number | "min";
 
-/** `size` is in cells, and `deleted` is the order in which the records got their delete marks. */
-export type TreeRecord = { key: Key; child?: string; value?: number; size?: number; deleted?: number };
+/** `size` is in cells, and `deleted` is the order in which the records got their delete marks. `unmarked` holds the
+ * orders of the delete marks that inserts took off the record, for each of which a purge still comes. */
+export type TreeRecord = {
+  key: Key;
+  child?: string;
+  value?: number;
+  size?: number;
+  deleted?: number;
+  unmarked?: number[];
+};
 
 export const sizeOf = ({ size = 1 }: TreeRecord): number => size;
 

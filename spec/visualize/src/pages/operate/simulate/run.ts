@@ -1,5 +1,5 @@
 import type { Tree } from "../tree";
-import { markDeleted, purge } from "./delete";
+import { markDeleted, purge, rollback } from "./delete";
 import { releaseAll } from "./descend";
 import { nodeId } from "./edit";
 import { estimateRows } from "./estimate";
@@ -12,7 +12,8 @@ import { type Frame, Trace } from "./trace";
 import { updateKey, updateValue } from "./update";
 
 export type Operation =
-  | { kind: "search" | "delete"; key: number }
+  /** A rollback is the one of the insert that wrote the record with the key. */
+  | { kind: "search" | "delete" | "rollback"; key: number }
   /** `interrupt` is what another operation does the first time a backward scan holds no latch. With `isLate`, it does so
    * only after the scan has read the page number of the leaf on the left. */
   | { kind: "scan"; key: number; isBackward?: boolean; interrupt?: Operation; isLate?: boolean }
@@ -30,6 +31,13 @@ export const emptyTree: Tree = {
   nodes: [{ id: nodeId(ROOT_PAGE), page: ROOT_PAGE, level: 0, records: [], ...PACKED, modified: 1 }],
 };
 
+const ROLLED_BACK = {
+  removed: (key: number) => `${key} の挿入をロールバックして、レコードをツリーから消した`,
+  missing: (key: number) => `${key} のレコードは無いので、何もロールバックしていない`,
+  reused: (key: number) =>
+    `${key} のレコードは、削除マークの付いたレコードをもう一度使ったもの。この画面は、その挿入のロールバックを扱わない`,
+};
+
 const duplicate = (key: number): string => `重複のエラー (${key} のレコードが既にある)`;
 
 function updateResult(trace: Trace, key: number, size?: number): string {
@@ -41,7 +49,10 @@ function updateResult(trace: Trace, key: number, size?: number): string {
 function perform(trace: Trace, operation: Operation): string {
   if (operation.kind === "purge") {
     const purged = purge(trace);
-    return purged === undefined ? "削除マークの付いたレコードは無い" : `${purged} のレコードをツリーから消した`;
+    if (purged === undefined) return "削除マークの付いたレコードは無い";
+    return purged.isRemoved
+      ? `${purged.key} のレコードをツリーから消した`
+      : `${purged.key} のレコードは、削除マークの後に変更されているので、消さなかった`;
   }
   const { key } = operation;
   switch (operation.kind) {
@@ -53,6 +64,8 @@ function perform(trace: Trace, operation: Operation): string {
       return insert(trace, key, { size: operation.size }) ? `${key} を挿入した` : duplicate(key);
     case "update":
       return updateResult(trace, key, operation.size);
+    case "rollback":
+      return ROLLED_BACK[rollback(trace, key)](key);
     case "delete":
       return markDeleted(trace, key) ? `${key} を削除した` : `${key} のレコードは無いので、何も削除していない`;
     case "scan": {

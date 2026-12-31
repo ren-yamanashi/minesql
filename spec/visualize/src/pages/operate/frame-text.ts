@@ -52,6 +52,8 @@ export function operationText(operation: Operation): string {
       return `${operation.key} 以上 ${operation.to} 以下の行数を見積もる`;
     case "delete":
       return `${operation.key} を削除する`;
+    case "rollback":
+      return `${operation.key} の挿入をロールバックする`;
     case "scan":
       return `${operation.key} から${operation.isBackward ? "小さい方" : "大きい方"}へ走査する`;
     case "purge":

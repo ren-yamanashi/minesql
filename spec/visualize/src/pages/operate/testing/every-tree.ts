@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vite-plus/test";
 import { emptyTree, type Operation } from "../simulate/run";
-import { PROPERTIES, recordsOf, shapeOf, stepOf } from "./properties";
+import { marksOf, PROPERTIES, shapeOf, stepOf } from "./properties";
 
 /** Test files run at the same time and the tests of one file do not, so as many files each check a part of the trees. */
 const PARTS = 4;
 
-const CHANGES: Operation["kind"][] = ["insert", "update", "delete", "purge"];
+const CHANGES: Operation["kind"][] = ["insert", "update", "delete", "purge", "rollback"];
 
 /** Declares the tests that reach every tree and check the properties on each fourth one, from the part-th on. */
 export function testEveryTree(part: 1 | 2 | 3 | 4): void {
   describe(`every tree, part ${part} of ${PARTS}`, () => {
     it.each([
-      { count: 6, sizes: [1], trees: 33520 },
-      { count: 3, sizes: [1, 2], trees: 3092 },
+      { count: 6, sizes: [1], trees: 61033 },
+      { count: 3, sizes: [1, 2], trees: 5322 },
     ])(
-      "holds every property on every tree that $count keys of the sizes $sizes can reach with one delete mark at a time",
+      "holds every property on every tree that $count keys of the sizes $sizes can reach with one delete mark that a purge still comes for at a time",
       ({ count, sizes, trees }) => {
         // GIVEN
         const keys = Array.from({ length: count }, (_, at) => at + 1);
@@ -25,6 +25,7 @@ export function testEveryTree(part: 1 | 2 | 3 | 4): void {
             // With one size, an update changes nothing that steers an operation
             ...(sizes.length > 1 ? sizes.map((size): Operation => ({ kind: "update", key, size })) : []),
             { kind: "delete", key },
+            { kind: "rollback", key },
             { kind: "search", key },
             { kind: "scan", key },
             { kind: "scan", key, isBackward: true },
@@ -47,7 +48,7 @@ export function testEveryTree(part: 1 | 2 | 3 | 4): void {
 
             // THEN
             if (isChecked) for (const holds of Object.values(PROPERTIES)) holds(step);
-            const marked = recordsOf(step.after).filter((record) => record.deleted !== undefined);
+            const marked = marksOf(step.after);
             const shape = shapeOf(step.after);
             // Trees with more marks are 10 times as many, and the series of operations cover them
             if (marked.length <= 1 && !reached.has(shape)) reached.set(shape, step.after);

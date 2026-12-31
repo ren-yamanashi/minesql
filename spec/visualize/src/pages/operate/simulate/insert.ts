@@ -153,7 +153,7 @@ function insertEqualKey(
   }
   trace.show({
     text: "削除マークの付いた同じキーのレコードを、もう一度使う",
-    note: "新しいレコードは挿入しない。更新と同じ手順で、削除マークを外して値を新しくする",
+    note: "新しいレコードは挿入しない。更新と同じ手順で、削除マークを外して値を新しくする。外した削除マークのために後で来るパージは、このレコードを消さない",
     rules: [{ rule: "insert-equal-key" }, { rule: "insert-equal-key-delete-marked" }],
     focus,
   });

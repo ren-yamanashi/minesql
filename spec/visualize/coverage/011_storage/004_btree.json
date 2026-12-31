@@ -369,7 +369,7 @@
     "pages": ["questions"]
   },
   "rules.rollback-delete": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.purge-unchanged-only": {
     "pages": ["questions", "operate"]

@@ -69,6 +69,34 @@ const contentOf = (tree: Tree): [Key, Content][] =>
     record.deleted === undefined ? [[record.key, { value: record.value, size: sizeOf(record) }]] : [],
   );
 
+type Mark = { key: Key; order: number; isTakenOff: boolean };
+
+/** The delete marks that a purge still comes for, from the one put first. An insert has taken some off their records. */
+export const marksOf = (tree: Tree): Mark[] =>
+  recordsOf(tree)
+    .flatMap(({ key, deleted, unmarked = [] }): Mark[] => [
+      ...unmarked.map((order) => ({ key, order, isTakenOff: true })),
+      ...(deleted === undefined ? [] : [{ key, order: deleted, isTakenOff: false }]),
+    ])
+    .sort((a, b) => a.order - b.order);
+
+/** The record that a purge or a rollback takes out of the tree: the one whose delete mark was put first and is still
+ * on it, or the one an insert wrote, which has no delete mark and none that an insert took off. */
+function takenOutOf(tree: Tree, operation: Operation): TreeRecord | undefined {
+  const records = recordsOf(tree);
+  if (operation.kind === "rollback")
+    return records.find(
+      ({ key, deleted, unmarked = [] }) => key === operation.key && deleted === undefined && unmarked.length === 0,
+    );
+  const [first] = marksOf(tree);
+  if (operation.kind !== "purge" || first === undefined || first.isTakenOff) return undefined;
+  return records.find(({ key }) => key === first.key);
+}
+
+/** The tree as text without the delete marks that inserts took off. */
+const withoutTakenOff = (tree: Tree): string =>
+  JSON.stringify(tree, (name, value: unknown) => (name === "unmarked" ? undefined : value));
+
 export const passes = (frame: Frame, step: string): boolean => frame.path.some((visit) => visit.step === step);
 
 /** The operations that leave the tree as it is. */
@@ -136,12 +164,9 @@ function mergeBySpecification(leaves: TreeRecord[][], at: number, rest: TreeReco
   return replace(at, 1, rest);
 }
 
-/** The keys of the leaves after the purge of the record marked first, as the specification puts them. */
-function purgeBySpecification(tree: Tree): Key[][] {
+/** The keys of the leaves after the record leaves its leaf, as the specification puts them. */
+function removalBySpecification(tree: Tree, first: TreeRecord): Key[][] {
   const leaves = levelOf(tree, 0).map(({ records }) => records);
-  const marked = recordsOf(tree).filter((record) => record.deleted !== undefined);
-  if (marked.length === 0) return leaves.map(keysOf);
-  const first = marked.reduce((a, b) => ((a.deleted ?? 0) < (b.deleted ?? 0) ? a : b));
   const at = leaves.findIndex((records) => records.includes(first));
   const rest = leaves[at].filter((record) => record !== first);
   if (heightOf(tree) === 1) return [keysOf(rest)];
@@ -202,6 +227,7 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     if (operation.kind === "insert" && old === undefined)
       map.set(operation.key, { value: 1, size: operation.size ?? 1 });
     if (operation.kind === "delete") map.delete(operation.key);
+    if (operation.kind === "rollback" && takenOutOf(before, operation) !== undefined) map.delete(operation.key);
     if (operation.kind === "update" && old !== undefined)
       map.set(operation.key, { ...updated, size: operation.size ?? old.size });
     if (operation.kind === "rekey" && old !== undefined) {
@@ -218,6 +244,7 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     const isTaken = (key: number) => contentOf(before).some(([one]) => one === key);
     const isRefused =
       (operation.kind === "insert" && isTaken(operation.key)) ||
+      (operation.kind === "rollback" && takenOutOf(before, operation) === undefined) ||
       (operation.kind === "rekey" && operation.key !== operation.to && isTaken(operation.to));
     const interrupted = interruptOf({ operation, frames });
     if (interrupted !== undefined) expect(after).toEqual(treeAfter(before, [interrupted]));
@@ -247,7 +274,7 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
   },
 
   "goes down from the root one node at a time, by the key it shows as chosen": ({ before, operation, frames }) => {
-    if (operation.kind === "purge" || operation.kind === "rekey") return;
+    if (operation.kind === "purge" || operation.kind === "rollback" || operation.kind === "rekey") return;
     let id = before.root;
     const isByLE = operation.kind === "insert" || isBackward(operation);
     // A backward scan can go down a second time, after its first way down has placed the cursor
@@ -679,21 +706,72 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     });
   },
 
-  "purges the record marked first, and merges leaves only when the specification says": ({
-    before,
-    operation,
-    after,
-  }) => {
-    if (operation.kind === "purge") expect(leavesOf(after)).toEqual(purgeBySpecification(before));
-  },
+  "takes out the record whose delete mark was put first for a purge, and the record of an insert for its rollback, and merges leaves only when the specification says":
+    ({ before, operation, after }) => {
+      if (operation.kind !== "purge" && operation.kind !== "rollback") return;
+      const gone = takenOutOf(before, operation);
+      expect(leavesOf(after)).toEqual(gone === undefined ? leavesOf(before) : removalBySpecification(before, gone));
+    },
 
-  "judges under the X latch of the leaf whether a purge removes the record, once, and names the judgment as a second one after a change of the mode":
+  "keeps each delete mark until a purge comes for it, on the record or taken off by an insert, and a purge forgets the one put first and nothing else of a record that an insert used again":
+    ({ before, operation, frames, after }) => {
+      // The update of a key puts a mark and inserts, which other operations do one at a time
+      if (operation.kind === "rekey" || interruptOf({ operation, frames }) !== undefined) return;
+      const marks = marksOf(before);
+      const isAlive = "key" in operation && contentOf(before).some(([key]) => key === operation.key);
+      let expected = marks;
+      if (operation.kind === "purge") expected = marks.slice(1);
+      if (operation.kind === "delete" && isAlive)
+        expected = [...marks, { key: operation.key, order: (marks.at(-1)?.order ?? 0) + 1, isTakenOff: false }];
+      if (operation.kind === "insert")
+        expected = marks.map((mark) => (mark.key === operation.key ? { ...mark, isTakenOff: true } : mark));
+      expectEqual(marksOf(after), expected);
+      if (operation.kind === "purge" && marks[0]?.isTakenOff)
+        expectEqual(withoutTakenOff(after), withoutTakenOff(before));
+    },
+
+  "takes the record of an insert out for its rollback by the steps of a purge, without the choice and the judgment of the purge":
+    ({ before, operation, frames, after }) => {
+      const gone = operation.kind === "rollback" ? takenOutOf(before, operation) : undefined;
+      expectEqual(
+        frames.flatMap(({ rules = [] }, at) => (rules.some(({ rule }) => rule === "rollback-delete") ? [at] : [])),
+        gone === undefined ? [] : [0],
+      );
+      if (gone === undefined) return;
+      expectEqual(frames[0].rules, [{ rule: "rollback-delete" }]);
+      expectEqual(frames[0].focus?.records?.keys, [gone.key]);
+      // A purge comes for the same record first when its delete mark is older than any other
+      const marked = {
+        ...before,
+        nodes: before.nodes.map((node) => ({
+          ...node,
+          records: node.records.map((record) => (record === gone ? { ...record, deleted: 0 } : record)),
+        })),
+      };
+      const byPurge = run(marked, { kind: "purge" }).filter(
+        (frame) => !passes(frame, "purge-select") && !frame.rules?.some(({ rule }) => rule === "purge-unchanged-only"),
+      );
+      const shown = ({ path, text, note, rules, latches, level, changeMode, focus }: Frame) => ({
+        path,
+        text,
+        note,
+        rules,
+        latches,
+        level,
+        changeMode,
+        focus,
+      });
+      expectEqual(frames.slice(1, -1).map(shown), byPurge.slice(0, -1).map(shown));
+      expectEqual(after, byPurge.at(-1)?.tree);
+    },
+
+  "judges under the X latch of the leaf whether a purge removes the record, once, by whether an insert took the delete mark off, and names the judgment as a second one after a change of the mode":
     ({ before, operation, frames }) => {
       const judges = frames.flatMap((frame, at) =>
         frame.rules?.some(({ rule }) => rule === "purge-unchanged-only") ? [at] : [],
       );
-      const marked = recordsOf(before).filter(({ deleted }) => deleted !== undefined);
-      expectEqual(judges.length, operation.kind === "purge" && marked.length > 0 ? 1 : 0);
+      const [first] = marksOf(before);
+      expectEqual(judges.length, operation.kind === "purge" && first !== undefined ? 1 : 0);
       expectEqual(
         frames.some(({ rules = [] }) => rules.some(({ rule }) => rule === "purge-recheck-after-switch")),
         judges.length === 1 && frames.some(({ changeMode }) => changeMode === "pessimistic"),
@@ -703,8 +781,7 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
       const { tree, latches, focus, rules = [] } = frames[at];
       const [leaf] = focus?.nodes ?? [];
       const keysIn = (one: Tree) => keysOf(findNode(one, leaf).records);
-      const first = marked.reduce((a, b) => ((a.deleted ?? 0) < (b.deleted ?? 0) ? a : b));
-      expectEqual(rules.at(-1), { rule: "purge-unchanged-only", part: "cases.1" });
+      expectEqual(rules.at(-1), { rule: "purge-unchanged-only", part: first.isTakenOff ? "otherwise" : "cases.1" });
       expectEqual(focus?.records?.keys, [first.key]);
       expectEqual(
         latches.filter(({ on }) => on === leaf),
@@ -714,7 +791,10 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
         frames[at - 1].latches.filter(({ on }) => on === leaf),
         [{ on: leaf, mode: "X" }],
       );
-      expectEqual([keysIn(tree).includes(first.key), keysIn(frames[at + 1].tree).includes(first.key)], [true, false]);
+      expectEqual(
+        [keysIn(tree).includes(first.key), keysIn(frames[at + 1].tree).includes(first.key)],
+        [true, first.isTakenOff],
+      );
     },
 
   "names an underflow, and whether a sibling takes the records, by the cells of the nodes": ({ before, frames }) => {
@@ -894,13 +974,14 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
         .slice(start, at)
         .filter((frame) => isRule(frame, "delete-only-descend-again"))
         .map(({ focus, rules }) => ({ on: focus?.nodes?.[0], part: rules?.[0].part }));
-      expectEqual(turns, operation.kind === "purge" ? ends.slice(0, 1) : []);
+      const isRemoval = operation.kind === "purge" || operation.kind === "rollback";
+      expectEqual(turns, isRemoval ? ends.slice(0, 1) : []);
 
       const isUnreached = ({ node, child }: (typeof way)[number]): boolean => {
         const { hasLeft, hasRight } = siblingsOf(node);
         const cells = cellsOf(node.records);
         const losesOne = cells - 1 >= tree.capacity / 2 && (hasLeft || hasRight);
-        if (operation.kind === "purge" && turns.length === 0) return losesOne;
+        if (isRemoval && turns.length === 0) return losesOne;
         const count = 2 ** (node.level - 1);
         const place = node.records.findIndex((record) => record.child === child);
         return (
@@ -996,6 +1077,10 @@ export const EDGES_NOT_IN_MODEL = [
   // One operation can take pointers out of two branch nodes of a level, and each one starts the flow over
   "delete: merge-left -> should-merge",
   "delete: merge-right -> should-merge",
+  // The model has the judgment of a purge as a rule (purge-unchanged-only), and a purge that leaves the record ends at
+  // the leaf without asking whether the leaf alone is enough
+  "delete: purge-select -> leaf-latch",
+  // One operation can take pointers out of two branch nodes of a level, and each one starts the flow over
   "delete: shrink-root -> should-merge",
   // The model has the early split as a rule (early-split), whose rows lead to the pessimistic mode
   "insert: fits -> release",
@@ -1016,9 +1101,7 @@ export const EDGES_NOT_IN_MODEL = [
 
 /** The tree without what does not steer an operation: the names of the nodes, the pages and the values. */
 export function shapeOf(tree: Tree): string {
-  const marks = recordsOf(tree)
-    .flatMap(({ deleted }) => deleted ?? [])
-    .sort((a, b) => a - b);
+  const marks = marksOf(tree).map(({ order }) => order);
   return JSON.stringify(
     tree.nodes.map((node) => [
       node.level,
@@ -1027,6 +1110,7 @@ export function shapeOf(tree: Tree): string {
         record.key,
         sizeOf(record),
         record.deleted === undefined ? -1 : marks.indexOf(record.deleted),
+        (record.unmarked ?? []).map((order) => marks.indexOf(order)),
       ]),
       // Where all records have one size, the places of removed ones do not steer an insert
       tree.nodes.some(({ records }) => records.some((record) => sizeOf(record) > 1)) ? [node.holes, node.lost] : [],

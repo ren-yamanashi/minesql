@@ -8,18 +8,21 @@ import { find, reach } from "./search";
 import { CAPACITY, usedIn } from "./space";
 import { type Focus, type Trace, visits } from "./trace";
 
-type Marked = { node: string; key: number; deleted: number };
+/** `isTakenOff` tells that an insert has taken the mark off its record. */
+type Marked = { node: string; key: number; deleted: number; isTakenOff: boolean };
 
 const LEAVES_HOLE =
   "レコードがあった場所は、削除で空いた領域として残る。次に挿入するレコードがそこに入る大きさなら、その場所を使う";
 
-/** The records with a delete mark, from the one marked first. */
+/** The delete marks that a purge still comes for, from the one put first. */
 export function markedRecords(tree: Tree): Marked[] {
   return levelOf(tree, 0)
     .flatMap(({ id, records }) =>
-      records.flatMap(({ key, deleted }) =>
-        deleted === undefined || key === "min" ? [] : [{ node: id, key, deleted }],
-      ),
+      records.flatMap(({ key, deleted, unmarked = [] }) => {
+        if (key === "min") return [];
+        const taken = unmarked.map((order) => ({ node: id, key, deleted: order, isTakenOff: true }));
+        return deleted === undefined ? taken : [...taken, { node: id, key, deleted, isTakenOff: false }];
+      }),
     )
     .sort((a, b) => a.deleted - b.deleted);
 }
@@ -50,11 +53,22 @@ function judge(trace: Trace, key: number, focus: Focus, isAgain: boolean): void 
   });
 }
 
-/** Takes out the record marked first and returns its key, or nothing when no record is marked. */
-export function purge(trace: Trace): number | undefined {
-  const [target] = markedRecords(trace.tree);
-  if (target === undefined) return undefined;
-  const { node: id, key } = target;
+/** Leaves the record that an insert has used again, and forgets the delete mark the purge came for. */
+function leaveChanged(trace: Trace, { node: id, key, deleted }: Marked): void {
+  reach(trace, key, visits("delete", "leaf-latch"));
+  const record = findNode(trace.tree, id).records.find((one) => one.key === key);
+  const rest = record?.unmarked?.filter((order) => order !== deleted) ?? [];
+  trace.tree = changeRecord(trace.tree, id, key, { unmarked: rest.length > 0 ? rest : undefined });
+  trace.show({
+    text: "消すかを判定する",
+    note: `${key} のレコードは、削除マークが付いた後に、同じキーの挿入がもう一度使っている。変更されているので、消さない${record?.deleted === undefined ? "" : "。今の削除マークは、後のパージが扱う"}`,
+    rules: [{ rule: "purge-unchanged-only", part: "otherwise" }],
+    focus: { nodes: [id], records: { node: id, keys: [key] } },
+  });
+}
+
+/** Takes the record out of its leaf, and merges or frees the leaf when the specification says. Only a purge judges. */
+function takeOut(trace: Trace, id: string, key: number, isPurge: boolean): void {
   const node = findNode(trace.tree, id);
   const { left, right } = neighbours(trace.tree, id);
   const record = node.records.find((one) => one.key === key);
@@ -62,12 +76,6 @@ export function purge(trace: Trace): number | undefined {
   const isRoot = id === trace.tree.root;
   const hasSibling = left !== undefined || right !== undefined;
   const focus = { nodes: [id], records: { node: id, keys: [key] } };
-  trace.show({
-    path: visits("delete", "purge-select"),
-    note: `先に削除マークを付けた ${key} を選ぶ。この画面では、どの Read View からも見えないものとして進める`,
-    focus,
-  });
-
   if (isRoot || (hasSibling && !isUnderflow(rest))) {
     trace.show({
       path: visits("delete", "leaf-only:yes"),
@@ -79,7 +87,7 @@ export function purge(trace: Trace): number | undefined {
       focus,
     });
     reach(trace, key, visits("delete", "leaf-latch"));
-    judge(trace, key, focus, false);
+    if (isPurge) judge(trace, key, focus, false);
     trace.tree = removeRecord(trace.tree, id, key);
     trace.show({
       path: visits("delete", "optimistic"),
@@ -87,7 +95,7 @@ export function purge(trace: Trace): number | undefined {
       rules: [{ rule: "last-insert-reset" }],
       focus: { nodes: [id] },
     });
-    return key;
+    return;
   }
   trace.show({
     path: visits("delete", "leaf-only:no"),
@@ -100,7 +108,7 @@ export function purge(trace: Trace): number | undefined {
     focus,
   });
   descendPessimistic(trace, key, "delete");
-  judge(trace, key, focus, true);
+  if (isPurge) judge(trace, key, focus, true);
   trace.tree = removeRecord(trace.tree, id, key);
   trace.show({
     path: visits("delete", "remove"),
@@ -114,5 +122,37 @@ export function purge(trace: Trace): number | undefined {
       note: `${pageText(node)} を指すノードポインタも、親から消える`,
     });
   releaseTreeEarly(trace, "delete", { row: "レコードの削除", note: "ツリーの形を変える処理は、ここまでで済んでいる" });
-  return key;
+}
+
+/** Comes for the delete mark put first, and takes its record out unless an insert has taken the mark off. Returns the
+ * key and whether the record is gone, or nothing when no mark is left. */
+export function purge(trace: Trace): { key: number; isRemoved: boolean } | undefined {
+  const [target] = markedRecords(trace.tree);
+  if (target === undefined) return undefined;
+  const { node: id, key, isTakenOff } = target;
+  trace.show({
+    path: visits("delete", "purge-select"),
+    note: `先に削除マークを付けた ${key} を選ぶ。この画面では、どの Read View からも見えないものとして進める`,
+    focus: { nodes: [id], records: { node: id, keys: [key] } },
+  });
+  if (isTakenOff) leaveChanged(trace, target);
+  else takeOut(trace, id, key, true);
+  return { key, isRemoved: !isTakenOff };
+}
+
+/** Takes out the record that an insert wrote, as the rollback of the insert does. An insert that used a record with a
+ * delete mark again wrote none, which the simulation tells while a purge still comes for the mark. */
+export function rollback(trace: Trace, key: number): "removed" | "missing" | "reused" {
+  const leaf = levelOf(trace.tree, 0).find(({ records }) => records.some((one) => one.key === key));
+  const record = leaf?.records.find((one) => one.key === key);
+  if (leaf === undefined || record === undefined || record.deleted !== undefined) return "missing";
+  if ((record.unmarked ?? []).length > 0) return "reused";
+  trace.show({
+    text: "ロールバックで、挿入したレコードを消す",
+    note: `${key} を挿入したトランザクションがロールバックするものとして進める。パージと同じ手順で、${key} のレコードをツリーから消す`,
+    rules: [{ rule: "rollback-delete" }],
+    focus: { nodes: [leaf.id], records: { node: leaf.id, keys: [key] } },
+  });
+  takeOut(trace, leaf.id, key, false);
+  return "removed";
 }
