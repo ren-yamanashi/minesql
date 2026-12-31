@@ -23,33 +23,42 @@ flows: {
 					{to: "rules.keep-scan-order"},
 					{to: "rules.bulk-load-no-redo"},
 					{to: "rules.next-page"},
+					{to: "rules.add-node-pointer"},
+					{to: "rules.copy-to-root"},
 				]
 			}
 			"scan": {
 				kind:  "action"
-				text:  "クラスタ化インデックスを読み、インデックスのエントリーを集めて一時ファイルに書く"
+				text:  "クラスタ化インデックスを読み、インデックスのエントリーを集めて、スレッドごとの一時ファイルに書く"
 				notes: ["他のトランザクションの書き込みを止めないときは、準備の段で作った Read View から見えるバージョンを読む"]
 				next:  "sort"
 				links: [
 					{to: "elements.btree"},
 					{to: "elements.ddl.buildFile"},
+					{to: "rules.write-sorted-run"},
 				]
 			}
 			"sort": {
-				kind:  "action"
-				text:  "一時ファイルのエントリーを、マージしながら並べ替える"
-				next:  "bulk-load"
-				links: [{to: "elements.ddl.buildFile"}]
+				kind: "action"
+				text: "スレッドごとに、一時ファイルの中の並べ替え済みの並びをマージする"
+				next: "bulk-load"
+				links: [
+					{to: "elements.ddl.buildFile"},
+					{to: "rules.merge-runs"},
+				]
 			}
 			"bulk-load": {
 				kind:  "action"
-				text:  "並んだ順に一括ロードで B+Tree に挿入する"
+				text:  "各スレッドの一時ファイルをマージしながら、並んだ順に一括ロードで B+Tree に挿入する"
 				notes: ["一括ロードは、リーフノードから順に上のレベルを組み立てる"]
 				next:  "flush-pages"
 				links: [
 					{to: "elements.btree"},
+					{to: "elements.ddl.buildFile"},
 					{to: "rules.bulk-load-no-redo"},
 					{to: "rules.next-page"},
+					{to: "rules.add-node-pointer", from: "notes.1"},
+					{to: "rules.copy-to-root", from: "notes.1"},
 				]
 			}
 			"flush-pages": {
@@ -71,16 +80,78 @@ flows: {
 				links:     [{to: "elements.redo"}]
 			}
 		}
+		refs: [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "responsibilities.build-index", as: "refines"},
+			{to: "flows.inplace", part: "steps.build", as: "refines"},
 			{to: "rules.build-threads"},
 			{to: "rules.flush-before-apply"},
 		]
-		source: {section: "インデックスの構築", lines: [279, 280, 281, 282, 284, 288, 289, 290]}
+		source: {section: "インデックスの構築", lines: [300, 301, 303, 304, 305, 310, 314, 315, 316]}
 	}
 }
 
 rules: {
+	"write-sorted-run": {
+		of:    "ddl.buildFile"
+		shape: "reaction"
+		on:    "走査でエントリーをメモリに集める"
+		when:  "メモリがいっぱいになるたびと、走査の終わり"
+		then:  "メモリのエントリーを並べ替えて、一時ファイルに書く"
+		links: [
+			{to: "flows.build-index", part: "steps.scan", as: "refines"},
+			{to: "rules.build-defaults", part: "rows.構築に使うメモリの大きさ", from: "when"},
+		]
+		source: {section: "インデックスの構築", lines: [302]}
+	}
+	"merge-runs": {
+		of:        "ddl.buildFile"
+		shape:     "invariant"
+		on:        "一時ファイルの中のマージ"
+		statement: "スレッドごとに、一時ファイルの中の並べ替え済みの並びを 2 つずつマージし、1 つになるまで繰り返す"
+		quantities: [
+			{part: "statement", subject: "一度にマージする並びの数", value: 2, unit: "つ"},
+			{part: "statement", subject: "マージを終えた一時ファイルの並びの数", value: 1, unit: "つ"},
+		]
+		links: [
+			{to: "flows.build-index", part: "steps.sort", as: "refines"},
+			{to: "rules.write-sorted-run", as: "follows"},
+		]
+		source: {section: "インデックスの構築", lines: [303]}
+	}
+	"add-node-pointer": {
+		of:     "ddl"
+		shape:  "lookup"
+		on:     "一括ロードで上のレベルを組み立てる"
+		name:   "親のレベルに入れるノードポインタ"
+		keys:   ["時点"]
+		values: ["行うこと"]
+		rows: [
+			{key: ["ページを終えて次のページに移るとき"], value: ["終えたページへのノードポインタを、親のレベルのページに入れる"]},
+			{key: ["すべてのエントリーを入れた後"], value: ["最も上のレベルを除く各レベルの最後のページへのノードポインタを、下のレベルから順に入れる"]},
+		]
+		links: [
+			{to: "flows.build-index", part: "steps.bulk-load", as: "refines"},
+			{to: "flows.build-index", part: "steps.load-in-scan-order", as: "refines"},
+			{to: "rules.next-page", from: "rows.ページを終えて次のページに移るとき"},
+			{to: "elements.btree"},
+		]
+		source: {section: "インデックスの構築", lines: [305, 306, 307]}
+	}
+	"copy-to-root": {
+		of:        "ddl"
+		shape:     "invariant"
+		on:        "一括ロードでの上のレベルの組み立て"
+		statement: "最も上のレベルのページをルートのページにコピーし、コピーの元のページを解放する"
+		sequence:  ["最も上のレベルのページをルートのページにコピーする", "コピーの元のページを解放する"]
+		links: [
+			{to: "flows.build-index", part: "steps.bulk-load", as: "refines"},
+			{to: "flows.build-index", part: "steps.load-in-scan-order", as: "refines"},
+			{to: "rules.add-node-pointer", part: "rows.すべてのエントリーを入れた後", as: "follows"},
+			{to: "elements.btree"},
+		]
+		source: {section: "インデックスの構築", lines: [305, 308]}
+	}
 	"build-threads": {
 		of:        "ddl"
 		shape:     "invariant"
@@ -95,7 +166,7 @@ rules: {
 			{to: "rules.build-defaults"},
 			{to: "rules.keep-scan-order", from: "exceptions.1"},
 		]
-		source: {section: "インデックスの構築", lines: [283, 285]}
+		source: {section: "インデックスの構築", lines: [309, 311]}
 	}
 	"keep-scan-order": {
 		of:         "ddl"
@@ -111,7 +182,7 @@ rules: {
 			{to: "elements.ddl.buildFile"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [284, 285]}
+		source: {section: "インデックスの構築", lines: [310, 311]}
 	}
 	"bulk-load-no-redo": {
 		of:         "ddl"
@@ -125,15 +196,18 @@ rules: {
 			{to: "elements.redo"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "インデックスの構築", lines: [286, 287]}
+		source: {section: "インデックスの構築", lines: [312, 313]}
 	}
 	"fill-factor": {
 		of:        "ddl"
 		shape:     "invariant"
 		on:        "一括ロード"
 		statement: "ページを埋める割合は設定で決まり、既定は 100%"
-		notes:     ["設定できる範囲は 10〜100"]
-		bounds:    {min: 10, max: 100, unit: "%"}
+		notes: [
+			"設定できる範囲は 10〜100",
+			"割合は、リーフノードのページにも、上のレベルのページにも当てる",
+		]
+		bounds: {min: 10, max: 100, unit: "%"}
 		quantities: [
 			{part: "statement", subject: "ページを埋める割合の既定", value: 100, unit: "%"},
 			{part: "notes.1", subject: "ページを埋める割合", op: ">=", value: 10, unit: "%"},
@@ -142,8 +216,9 @@ rules: {
 		links: [
 			{to: "rules.reserved-space"},
 			{to: "rules.build-config"},
+			{to: "rules.add-node-pointer", from: "notes.2"},
 		]
-		source: {section: "インデックスの構築", lines: [291, 292]}
+		source: {section: "インデックスの構築", lines: [317, 318, 319]}
 	}
 	"next-page": {
 		of:    "ddl"
@@ -155,17 +230,22 @@ rules: {
 			{when: "レコードを挿入した後の空きが、空けておく量を下回る", then: "次のページに移る"},
 		]
 		otherwise: "今のページに挿入する"
-		notes:     ["挿入した後の空きは、レコードの大きさと、ページディレクトリのスロットが増える分を引いて求める"]
+		notes: [
+			"挿入した後の空きは、レコードの大きさと、ページディレクトリのスロットが増える分を引いて求める",
+			"スロットが増える分は、B+Tree の挿入で使う `予約(n)` から、`予約(レコード数 + 1) − 予約(レコード数)` で求める",
+		]
 		quantities: [
 			{part: "cases.2", subject: "ページのレコードの数", op: "<", value: 2, unit: "件"},
 			{part: "cases.3", subject: "レコードを挿入した後の空き", op: "<", value: "空けておく量"},
+			{part: "notes.2", subject: "ページディレクトリのスロットが増える分", value: "予約(レコード数 + 1) − 予約(レコード数)"},
 		]
+		refs: [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "flows.build-index", part: "steps.bulk-load", as: "refines"},
 			{to: "rules.reserved-space", from: "cases.3"},
-			{to: "elements.btree", from: "notes.1"},
+			{to: "elements.btree", from: "notes.2"},
 		]
-		source: {section: "インデックスの構築", lines: [293, 294, 295]}
+		source: {section: "インデックスの構築", lines: [320, 321, 322, 323]}
 	}
 	"reserved-space": {
 		of:         "ddl"
@@ -201,7 +281,7 @@ rules: {
 			{to: "rules.fill-factor"},
 			{to: "rules.next-page", part: "cases.3"},
 		]
-		source: {section: "インデックスの構築", lines: [296, 297, 298, 299, 300, 301]}
+		source: {section: "インデックスの構築", lines: [324, 325, 326, 327, 328, 329]}
 	}
 	"build-defaults": {
 		of:     "ddl"
@@ -218,14 +298,14 @@ rules: {
 			{part: "rows.構築のスレッドの数", subject: "構築のスレッドの数の既定", value: 4},
 		]
 		links:  [{to: "rules.build-config"}]
-		source: {section: "インデックスの構築", lines: [302]}
+		source: {section: "インデックスの構築", lines: [330]}
 	}
 	"build-file-directory": {
 		of:        "ddl.buildFile"
 		shape:     "invariant"
 		statement: "一時ファイルは、設定で指定したディレクトリか、サーバーの一時ディレクトリに置く"
 		links:     [{to: "rules.build-config"}]
-		source:    {section: "インデックスの構築", lines: [303]}
+		source:    {section: "インデックスの構築", lines: [331]}
 	}
 	"build-config": {
 		of:        "ddl"
@@ -237,7 +317,7 @@ rules: {
 			{to: "rules.build-threads"},
 			{to: "rules.build-file-directory"},
 		]
-		source:           {section: "インデックスの構築", lines: [305, 306]}
+		source:           {section: "インデックスの構築", lines: [333, 334]}
 		differsFromMySQL: true
 	}
 	"set-copy-mark": {
@@ -251,7 +331,7 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "precedes"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [311]}
+		source: {section: "COPY の中間テーブル", lines: [339]}
 	}
 	"copy-insert": {
 		of:        "ddl.copyMark"
@@ -263,7 +343,7 @@ rules: {
 			{to: "elements.undo"},
 			{to: "elements.lock"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [312]}
+		source: {section: "COPY の中間テーブル", lines: [340]}
 	}
 	"clear-copy-mark": {
 		of:        "ddl.copyMark"
@@ -276,6 +356,6 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "follows"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [313]}
+		source: {section: "COPY の中間テーブル", lines: [341]}
 	}
 }

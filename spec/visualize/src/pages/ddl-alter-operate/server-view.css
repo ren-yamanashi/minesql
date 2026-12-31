@@ -1,0 +1,172 @@
+.ddl-alter-server {
+  display: grid;
+  gap: 12px;
+  padding: 8px 12px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ddl-alter-server :is(h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ddl-alter-server h3 {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.ddl-alter-server small {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.ddl-alter-server code {
+  overflow-wrap: anywhere;
+}
+
+.ddl-alter-server .is-none {
+  color: var(--text-muted);
+}
+
+.ddl-alter-server table {
+  width: 100%;
+  margin-top: 5px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ddl-alter-server :is(th, td) {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.ddl-alter-server th {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.ddl-alter-server th.is-name {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.ddl-alter-table {
+  padding: 7px 10px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+
+.ddl-alter-table.is-old {
+  border: 1px dashed var(--outside);
+}
+
+.ddl-alter-mark {
+  margin-left: 10px;
+  padding: 0 7px;
+  border: 1px dashed var(--outside);
+  border-radius: 4px;
+}
+
+.ddl-alter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: fit-content;
+}
+
+.ddl-alter-server .ddl-alter-chips {
+  margin-top: 4px;
+}
+
+.ddl-alter-chips li {
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.ddl-alter-chips li.is-rest {
+  border: 1px dashed var(--outside);
+  color: var(--text-muted);
+}
+
+.ddl-alter-server .is-instant,
+.ddl-alter-legend .is-instant::before {
+  background: #d9f0ea;
+}
+
+.ddl-alter-server .is-in-place,
+.ddl-alter-legend .is-in-place::before {
+  background: #dfebfa;
+}
+
+.ddl-alter-server .is-rebuild,
+.ddl-alter-legend .is-rebuild::before {
+  background: #ebe2f7;
+}
+
+.ddl-alter-server .is-copy,
+.ddl-alter-legend .is-copy::before {
+  background: #fff1df;
+}
+
+.ddl-alter-server .is-marked,
+.ddl-alter-legend .is-marked::before {
+  border: 1px solid #14776a;
+  background: var(--surface);
+}
+
+.ddl-alter-server .is-failed {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.ddl-alter-server th.is-older,
+.ddl-alter-legend .is-older::before {
+  background: #f7ecc4;
+}
+
+.ddl-alter-server .is-absent {
+  color: var(--text-muted);
+}
+
+.ddl-alter-server .is-kept,
+.ddl-alter-legend .is-kept::before {
+  background: repeating-linear-gradient(135deg, var(--surface) 0 5px, #dcdcdc 5px 7px);
+}
+
+.ddl-alter-server .is-gone {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.ddl-alter-server .is-focused {
+  outline: 3px solid var(--warn);
+  outline-offset: -1px;
+}
+
+.ddl-alter-server span.is-focused {
+  outline-offset: 2px;
+}
+
+.ddl-alter-legend li::before {
+  border: 1px solid var(--line);
+}
+
+.ddl-alter-legend .is-focused::before {
+  border: 3px solid var(--warn);
+}
+
+.ddl-alter-legend .is-rest::before {
+  border: 1px dashed var(--outside);
+}
+
+.ddl-alter-legend :is(.is-note, .is-gone)::before {
+  display: none;
+}
