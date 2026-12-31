@@ -675,7 +675,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.split-middle": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.split-raised": {
     "pages": ["operate"]
@@ -693,7 +693,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.new-node-page": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.insert-after-split": {
     "pages": ["operate", "questions"]
@@ -780,16 +780,16 @@
     "pages": ["operate", "questions"]
   },
   "rules.underflow": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.merge-threshold": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.try-merge": {
     "pages": ["operate", "questions"]
   },
   "rules.can-merge": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.merge-reorganize-sibling": {
     "pages": ["operate", "questions"]
@@ -801,7 +801,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.no-redistribute": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.update-switch-to-pessimistic": {
     "pages": ["operate", "questions"]

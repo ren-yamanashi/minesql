@@ -1,3 +1,4 @@
+import type { RuleRef } from "../model-text";
 import { findNode, type Tree, type TreeNode } from "../tree";
 import {
   change,
@@ -19,6 +20,10 @@ export const FROM_LEFT = {
   rule: "page-modify-count",
   part: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)",
 };
+
+const UNDERFLOW: RuleRef[] = [{ rule: "underflow" }, { rule: "merge-threshold" }];
+
+const NO_FIT: RuleRef[] = [{ rule: "can-merge" }, { rule: "merge-needs-fit" }];
 
 export const isUnderflow = (used: number): boolean => used < CAPACITY / 2;
 
@@ -56,6 +61,10 @@ function lift(trace: Trace, id: string, before: string[]): void {
   });
 }
 
+function reasonFor(node: TreeNode, sibling: TreeNode, side: string): string {
+  return `${side}の兄弟ノードの${pageText(sibling)} のレコードは ${usedIn(sibling)} マスで、${usedIn(node)} マスを足しても ${CAPACITY} マスに収まる`;
+}
+
 function reasonAgainst(node: TreeNode, sibling: TreeNode | undefined, side: string): string {
   if (sibling === undefined) return `${side}の兄弟ノードは無い`;
   return `${side}の兄弟ノードの${pageText(sibling)} のレコードは ${usedIn(sibling)} マスで、${usedIn(node)} マスを足すと ${CAPACITY} マスを超えるのでマージできない`;
@@ -85,6 +94,7 @@ export function endWithoutMerge(trace: Trace, id: string): void {
       id === trace.tree.root
         ? `${pageText(node)} はルートノードなので、マージする相手が無い。マージはここで終わる`
         : `${pageText(node)} のレコードは ${usedIn(node)} マスで、ノードの半分の ${CAPACITY / 2} マスを下回っていない。マージはここで終わる`,
+    rules: id === trace.tree.root ? undefined : UNDERFLOW,
     focus: { nodes: [id] },
   });
 }
@@ -109,8 +119,8 @@ export function mergeIfNeeded(trace: Trace, id: string, before: string[] = []): 
     removePointer(trace, father.node, father.key, {
       level,
       path: toLeft,
-      note: `${why}。左の兄弟ノードの${pageText(left)} の末尾に全レコードを移し、${pageText(node)} を指すノードポインタを親から消す`,
-      rules: [{ rule: "merge-left" }, { rule: "merge-relink" }],
+      note: `${why}。${reasonFor(node, left, "左")}。${pageText(left)} の末尾に全レコードを移し、${pageText(node)} を指すノードポインタを親から消す`,
+      rules: [...UNDERFLOW, { rule: "can-merge" }, { rule: "merge-left" }, { rule: "merge-relink" }],
       focus: { nodes: [left.id, father.node] },
     });
     return;
@@ -119,15 +129,15 @@ export function mergeIfNeeded(trace: Trace, id: string, before: string[] = []): 
     level,
     path: toLeft,
     note: `${why}。${reasonAgainst(node, left, "左")}`,
-    rules: left === undefined ? undefined : [{ rule: "merge-needs-fit" }],
+    rules: [...UNDERFLOW, ...(left === undefined ? [] : NO_FIT)],
     focus: { nodes: left === undefined ? [id] : [left.id, id] },
   });
   if (right === undefined || !fitsIn(right)) {
     trace.show({
       level,
       path: visits("delete", "merge-right"),
-      note: `${reasonAgainst(node, right, "右")}。${pageText(node)} はアンダーフローしたまま残る`,
-      rules: right === undefined ? undefined : [{ rule: "merge-needs-fit" }],
+      note: `${reasonAgainst(node, right, "右")}。兄弟ノードからレコードを移す操作は無いので、${pageText(node)} はアンダーフローしたまま残る`,
+      rules: [...(right === undefined ? [] : NO_FIT), { rule: "no-redistribute" }],
       focus: { nodes: right === undefined ? [id] : [id, right.id] },
     });
     return;
@@ -139,8 +149,8 @@ export function mergeIfNeeded(trace: Trace, id: string, before: string[] = []): 
   removePointer(trace, old.node, old.key, {
     level,
     path: visits("delete", "merge-right"),
-    note: `右の兄弟ノードの${pageText(right)} の先頭に全レコードを移す。${pageText(node)} を指していたノードポインタを${pageText(right)} へ向け、${pageText(right)} の元のノードポインタを消す。${pageText(right)} の変更回数も 1 増やす`,
-    rules: [{ rule: "merge-right" }, { rule: "merge-relink" }, FROM_LEFT],
+    note: `${reasonFor(node, right, "右")}。${pageText(right)} の先頭に全レコードを移す。${pageText(node)} を指していたノードポインタを${pageText(right)} へ向け、${pageText(right)} の元のノードポインタを消す。${pageText(right)} の変更回数も 1 増やす`,
+    rules: [{ rule: "can-merge" }, { rule: "merge-right" }, { rule: "merge-relink" }, FROM_LEFT],
     focus: { nodes: [right.id, father.node] },
   });
 }

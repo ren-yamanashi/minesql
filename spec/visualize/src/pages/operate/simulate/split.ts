@@ -186,14 +186,17 @@ export function splitAndInsert(trace: Trace, target: string, record: TreeRecord,
     },
   });
 
-  const page = choosePage(trace.tree, node.page + (point.side === "right" ? 1 : -1));
+  const isRight = point.side === "right";
+  const wanted = node.page + (isRight ? 1 : -1);
+  const page = choosePage(trace.tree, wanted);
   const added = nodeId(page);
   const keys = node.records.map((one) => one.key);
   trace.tree = addNode(trace.tree, page, id, point.side);
   trace.show({
     level,
     path: visits("insert", "create-node"),
-    note: `新しいページ ${page} を、${pageText(node)} の${point.side === "right" ? "右" : "左"}に作る。レコードは、まだ移さない`,
+    note: `希望するページ番号は、${pageText(node)} の番号${isRight ? "に 1 を足した" : "から 1 を引いた"} ${wanted}${page === wanted ? "" : "。このページは確保できないので、ほかのページを確保する"}。新しいページ ${page} を、${pageText(node)} の${isRight ? "右" : "左"}に作る。レコードは、まだ移さない`,
+    rules: [{ rule: "new-node-page", part: isRight ? "rows.右" : "rows.左" }],
     focus: { nodes: [added] },
   });
   const [low, high] = point.side === "right" ? [id, added] : [added, id];
