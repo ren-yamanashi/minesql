@@ -70,8 +70,8 @@ export const unlikeMysql: Answer = {
     {
       id: "types",
       when: "redo ログレコードの型",
-      then: "持たない部品のための型を持たない",
-      figure: <Versus differences={[stated("持たない部品のための型", "no-legacy-types", true)]} />,
+      then: "8.0.27 以前の形や、持たない部品のための型を持たない",
+      figure: <Versus differences={[stated("持たない型", "no-legacy-types", true)]} />,
       effect:
         "持たない部品 (暗号化、アーカイブ、圧縮ページ、空間インデックス、SDI、変更バッファ、一時テーブルスペース) の分だけ、型を減らす",
       details: [{ rule: "no-legacy-types" }],

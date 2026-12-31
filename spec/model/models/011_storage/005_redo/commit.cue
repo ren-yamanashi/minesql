@@ -95,7 +95,7 @@ rules: {
 		links:            [{to: "rules.commit-waits-sync", as: "refines"}]
 		source:           {section: "トランザクションのコミット", lines: [440, 442]}
 		differsFromMySQL: true
-		inMySQL:          [{text: "3 つから選べる"}]
+		inMySQL:          [{text: "コミットのたびに書いて同期する形、書くだけにする形、何もしない形の 3 つから選べる"}]
 	}
 	"write-wait": {
 		of:        "redo.threads.writeNotifier"

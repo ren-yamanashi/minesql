@@ -354,7 +354,7 @@
     "pages": ["redo-layouts"]
   },
   "rules.type-effects": {
-    "reason": "Not shown yet: the pages of the crash recovery draw the row or the undo log that an applied redo log record changes, without the types of the records"
+    "reason": "Not shown yet: the question about the log mode shows the rows of the reorganization, the deletion from the head and the copy of the last records, and the pages of the crash recovery draw the row or the undo log that an applied redo log record changes, without the other types of the records"
   },
   "rules.clustered-delete-mark-values": {
     "pages": ["redo-layouts"]
@@ -513,7 +513,7 @@
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
   },
   "rules.write-wait": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit and the question about the spin show how a thread waits for the sync, without the wait for the write alone"
   },
   "rules.spin-limit": {
     "pages": ["redo-commit-operate"]
@@ -537,7 +537,7 @@
     "pages": ["redo-commit-operate"]
   },
   "rules.wait-config": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit and the question about the spin show how a committing thread spins and sleeps, without the statement that the settings of the wait are values of the configuration file"
   },
   "rules.writer-capacity": {
     "pages": ["redo-checkpoint-operate"]

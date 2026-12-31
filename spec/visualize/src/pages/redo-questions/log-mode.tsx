@@ -9,17 +9,15 @@ type Props = {
   redo?: string[];
   /** What the change does not write to the redo log, when it writes something else in its place. */
   skipped?: string;
-  /** Whether the specification says that this change puts the page into the flush list. */
-  hasFlushList?: boolean;
 };
 
 /** A change of a page, with what of it reaches the redo log and the flush list. */
-function Change({ label, change, redo, skipped, hasFlushList = false }: Props) {
+function Change({ label, change, redo, skipped }: Props) {
   return (
-    <Picture width={214} height={hasFlushList ? 212 : 168} label={label}>
+    <Picture width={214} height={218} label={label}>
       <Box x={22} y={8} width={170} height={44} lines={change} kind="memory" isMarked />
       <Flow d="M107 52 V94" isStruck={redo === undefined} />
-      {skipped !== undefined && <Label x={107} y={160} text={`${skipped}は書かない`} isMuted />}
+      {skipped !== undefined && <Label x={107} y={158} text={`${skipped}は書かない`} isMuted />}
       <Box
         x={14}
         y={98}
@@ -28,12 +26,8 @@ function Change({ label, change, redo, skipped, hasFlushList = false }: Props) {
         lines={redo ?? ["redo ログレコードを書かない"]}
         kind={redo === undefined ? "off" : "disk"}
       />
-      {hasFlushList && (
-        <>
-          <Flow d="M22 30 H5 V184 H10" />
-          <Box x={14} y={166} width={186} height={36} lines={["フラッシュリストに入れる"]} kind="memory" />
-        </>
-      )}
+      <Flow d="M22 30 H5 V190 H10" />
+      <Box x={14} y={172} width={186} height={36} lines={["フラッシュリストに入れる"]} kind="memory" />
     </Picture>
   );
 }
@@ -61,7 +55,6 @@ export const logMode: Answer = {
           label="ページの変更ごとの redo ログレコードを書き、変えたページをフラッシュリストに入れる"
           change={["ページを変える"]}
           redo={["変更ごとの redo ログレコード"]}
-          hasFlushList
         />
       ),
       effect: "ログのモードは、すべて記録する形 (既定)",
@@ -74,7 +67,7 @@ export const logMode: Answer = {
       then: "個々のレコードの操作は書かず、その型の redo ログレコードを 1 つ書く",
       figure: (
         <Change
-          label="再編成と先頭からの削除は、個々のレコードの操作を書かず、その型の redo ログレコードで表す"
+          label="再編成と先頭からの削除は、個々のレコードの操作を書かず、その型の redo ログレコードで表し、変えたページをフラッシュリストに入れる"
           change={["再編成、先頭からの削除"]}
           redo={["その型の redo ログレコード"]}
           skipped="個々のレコードの操作"
@@ -93,7 +86,7 @@ export const logMode: Answer = {
       then: "1 つの redo ログレコードの中に、短い挿入の中身を並べる",
       figure: (
         <Change
-          label="末尾のレコードのコピーは、その型の redo ログレコードの中に、短い挿入の中身を並べる"
+          label="末尾のレコードのコピーは、その型の redo ログレコードの中に、短い挿入の中身を並べ、変えたページをフラッシュリストに入れる"
           change={["末尾のレコードを", "新しいページへコピーする"]}
           redo={["末尾のレコードのコピーの型:", "短い挿入の中身の並び"]}
         />
@@ -109,7 +102,6 @@ export const logMode: Answer = {
         <Change
           label="インデックスの一括ロードは、redo ログレコードを書かず、ページをフラッシュリストにだけ入れる"
           change={["インデックスの一括ロード"]}
-          hasFlushList
         />
       ),
       effect: `ログのモードは、${FLUSH_ONLY}`,
@@ -123,7 +115,6 @@ export const logMode: Answer = {
         <Change
           label="クラッシュリカバリは、redo ログレコードをページに適用するときに、新しい redo ログレコードを書かない"
           change={["redo ログレコードを", "ページに適用する"]}
-          hasFlushList
         />
       ),
       effect: `ログのモードは、${NONE}`,
