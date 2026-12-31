@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { type Example, examples } from "./examples";
 import { emptyServer, type Name, NAMES, type Server, startServer, type Statement, THREADS } from "./server";
-import { canRun, type Operation, statementText } from "./simulate/run";
+import { canRun, type Operation } from "./simulate/run";
+import { statementText } from "./simulate/statement";
 
 type Props = {
   server: Server;

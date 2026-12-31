@@ -29,6 +29,12 @@ const [create, drop]: Statement[] = [
   { kind: "drop", name: "t" },
 ];
 const rename: Statement = { kind: "rename", name: "t", to: "u" };
+/** The thread 11 is dropping `u`, up to its last record, when the thread 12 drops `t`. */
+const dropOther: Operation[] = [
+  ...upTo({ kind: "create", name: "u" }, 5),
+  commit,
+  ...upTo({ kind: "drop", name: "u" }, 1),
+];
 /** The thread 11 is making `u`, up to the record of the B+Tree of the primary key, when the thread 12 drops `t`. */
 const createOther: Operation[] = [...upTo({ kind: "create", name: "u" }, 3), toRecord];
 
@@ -67,6 +73,11 @@ export const examples: readonly Example[] = [
     title: "再生の途中でクラッシュし、同じ記録を 2 度再生する",
     server: after(emptyServer(), upTo(create, 5)),
     operations: [rollBack, replay, replayAndCrash, start, ...times(3, replay)],
+  },
+  {
+    title: "DROP TABLE のコミットの前に、別のスレッドの DROP TABLE が再生する",
+    server: after(startServer(), dropOther),
+    operations: [advance, switchTo(12), ...upTo(drop, 2), commit, ...times(2, replay), switchTo(11), rollBack],
   },
   {
     title: "CREATE TABLE の途中に、別のスレッドの DROP TABLE が再生する",

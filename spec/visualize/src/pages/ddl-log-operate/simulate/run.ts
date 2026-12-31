@@ -10,7 +10,7 @@ import {
 } from "../server";
 import { crash, finish, isDone, replay, start } from "./finish";
 import { applyNewest } from "./replay";
-import { deleteInserted, stepsOf } from "./statement";
+import { deleteInserted, statementText, stepsOf } from "./statement";
 import { type Frame, Trace } from "./trace";
 
 export type Operation =
@@ -21,11 +21,6 @@ export type Operation =
   /** Goes on with the DDL up to a record that another transaction inserted, which the DDL is yet to delete. */
   | { kind: "advance to record" }
   | { kind: "advance" | "commit" | "roll back" | "replay" | "replay and crash" | "crash" | "start" };
-
-const STATEMENTS = { create: "CREATE TABLE", drop: "DROP TABLE", rename: "RENAME TABLE" } as const;
-
-export const statementText = (statement: Statement): string =>
-  `${STATEMENTS[statement.kind]} ${statement.name}${statement.kind === "rename" ? ` TO ${statement.to}` : ""}`;
 
 export function operationText(operation: Operation): string {
   if (operation.kind === "begin") return `${statementText(operation.statement)} を始める`;

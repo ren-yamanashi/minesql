@@ -8,10 +8,9 @@ import {
   replayedOf,
   type Server,
   type Statement,
-  undeletedOf,
 } from "../server";
 import { applyNewest, removeRecord } from "./replay";
-import { stepsOf } from "./statement";
+import { statementText, stepsOf } from "./statement";
 import type { Trace } from "./trace";
 
 /** Whether the storage engine has done every step of the DDL that is in progress. */
@@ -34,29 +33,36 @@ const wayOf = (statement: Statement): RuleRef => ({
   part: `rows.${statement.kind === "drop" ? 1 : 2}`,
 });
 
-/** What a replay of a record of a DDL in progress would do, if a replay did not keep to the records of its thread. */
-const WITHOUT_THREAD: Partial<Record<Kind, string>> = {
-  "B+Tree の解放": "作ったばかりの B+Tree を解放してしまう",
-  内部形式の破棄: "作ったばかりの内部形式を破棄してしまう",
-};
-const LOST = "記録が消えて、DDL がロールバックしても操作を取り消せなくなる";
+/**
+ * What a replay would do to the DDL that the other thread has in progress, if it did not keep to the records of its
+ * thread. It would take a record that no transaction has deleted, even one whose insertion is not committed.
+ */
+function withoutThread({ log, other: { thread, phase, ddl } }: Server): string | undefined {
+  const record = log.findLast((one) => one.thread === thread && one.pending !== "deleted");
+  if (phase !== "ddl" || ddl === undefined || record === undefined) return undefined;
+  const uncommitted = `コミットしていない ${statementText(ddl.statement)} の`;
+  const ofDrop = ddl.statement.kind === "drop";
+  const harms: Partial<Record<Kind, string>> = {
+    "B+Tree の解放": "作ったばかりの B+Tree を解放することになる",
+    内部形式の破棄: "作ったばかりの内部形式を破棄することになる",
+    ...(ofDrop ? { ファイルの削除: `${uncommitted}ファイルを消すことになる` } : {}),
+    動的メタデータの控えの削除: `${uncommitted}テーブルの行を、動的メタデータの控えから消すことになる`,
+  };
+  const harm = harms[record.kind] ?? "記録が消えて、DDL がロールバックしても操作を取り消せなくなる";
+  return `スレッドの ID で絞らなければ、記録 ${record.id} (${record.kind}) も再生し、${harm}`;
+}
 
 /** Which records the replay after the end of a DDL takes, when the log has those of another thread too. */
 function chosenRecords(server: Server): string | undefined {
   const { thread, other } = server;
   const own = recordsOf(server, thread).length;
   const kept = recordsOf(server, other.thread).length;
-  if (own === 0) return "この DDL のスレッドの記録が無いので、何も再生しない";
-  if (kept === 0) return undefined;
-  const inserted = undeletedOf(server, other);
-  return [
-    `スレッドの ID が ${thread} の記録 ${own} 件だけを探して再生する。スレッド ${other.thread} の記録 ${kept} 件は、再生しない`,
-    ...(inserted === undefined
-      ? []
-      : [
-          `スレッドで絞らずに記録 ${inserted.id} (${inserted.kind}) も再生すると、${WITHOUT_THREAD[inserted.kind] ?? LOST}`,
-        ]),
-  ].join("。");
+  if (own > 0 && kept === 0) return undefined;
+  const chosen =
+    own === 0
+      ? "この DDL のスレッドの記録が無いので、何も再生しない"
+      : `スレッドの ID が ${thread} の記録 ${own} 件だけを探して再生する。スレッド ${other.thread} の記録 ${kept} 件は、再生しない`;
+  return [chosen, withoutThread(server)].filter((one) => one !== undefined).join("。");
 }
 
 /** Ends the transaction of the DDL, after which the server asks for the replay. */

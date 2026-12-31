@@ -1,6 +1,5 @@
 import { contentsOf, type LogRecord, type Server, type Session, undeletedOf } from "./server";
-import { statementText } from "./simulate/run";
-import { STEP_NAMES } from "./simulate/statement";
+import { statementText, STEP_NAMES } from "./simulate/statement";
 import type { Focus } from "./simulate/trace";
 import "./server-view.css";
 
