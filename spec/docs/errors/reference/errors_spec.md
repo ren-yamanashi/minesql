@@ -166,6 +166,13 @@
 - 行の最大の大きさが上限を超える定義 (1118): [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L408-L413)
   - 書式に埋め込む値は、空のページの空きの半分 (ページサイズ 16 KB では 8126)
   - MySQL は、`CREATE TABLE` と COPY の `ALTER TABLE` では、同じ番号で別の文を返す: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L2190-L2204)
+- 外部キーのカラムと参照先のカラムの型が合わない定義 (3780): [新しく定義する外部キー](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L7004-L7010)、[テーブルに既にある外部キーのカラムを変えたとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L7396-L7403)、[他のテーブルの外部キーが参照するカラムを変えたとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L9818-L9826)
+  - 型が合う条件: [rem0cmp.cc の cmp_cols_are_equal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L119-L155)
+- 外部キーのカラムを消す `DROP COLUMN` (1828): [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L14358-L14361)、[同じステートメントで消す外部キーを除く箇所](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L14293-L14308)
+- 外部キーが参照するカラムを消す `DROP COLUMN` (1829): [同じテーブルの外部キー](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L14378-L14383)、[他のテーブルの外部キー](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L9789-L9794)
+- `ALGORITHM=INSTANT` と `LOCK` を一緒に指定したとき (1221): [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L16534-L16540)
+- COPY で行う `ALTER TABLE` での、外部キーに関わるカラムの `MODIFY COLUMN` (1832、1833): [外部キーのカラム](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L15816-L15819)、[他のテーブルの外部キーが参照するカラム](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L15761-L15765)
+- `LOCK=NONE` を指定できない変更: [書き込みを止めて行う INPLACE](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17661-L17662)、[COPY でしかできない変更](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17695-L17696)、[COPY の指定](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17733-L17739)、[足した `AUTO_INCREMENT` のカラムをキーに含むインデックスを作る変更の理由](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1245-L1252)
 - `KILL` のエラー: [sql_parse.cc の kill_one_thread](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L6477)
 - アカウントの重複・不在: [CREATE USER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_user.cc#L2991)、[DROP USER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_user.cc#L3172)、[ALTER USER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_user.cc#L3639)
 - `GRANT` / `REVOKE` の対象のアカウントがない: [acl_table_user.cc (REVOKE)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/acl_table_user.cc#L626)、[acl_table_user.cc (GRANT)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/acl_table_user.cc#L651)
@@ -184,6 +191,6 @@
 - 名前解決、値、外部キー、アカウント、権限の各行のメッセージの例は、ローカルの MySQL で実行して得た
   - 番号、SQLSTATE、書式は 8.4 のソースの定義と一致した
   - SQLSTATE は内部セッションが作る値で、X Protocol でも同じ値になる
-- 主キーを 2 つ以上定義したときの行と、`ALTER TABLE` の方式の各行の番号、SQLSTATE、メッセージ、埋め込む値は、MySQL 8.4.7 で実行して得た
+- 主キーを 2 つ以上定義したときの行、外部キーに関わるカラムを変える `ALTER TABLE` の行 (3780、1828、1829)、`ALTER TABLE` の方式の各行の番号、SQLSTATE、メッセージ、埋め込む値は、MySQL 8.4.7 で実行して得た
   - 1799 は、行ログの上限を 65536 バイトに下げ、DDL の間に別のセッションが行を挿入して得た
   - 1859 は、`ADD UNIQUE KEY` がコミットの前のメタデータロックを待つ間に、別のセッションが重複する値を挿入してコミットして得た (構築中に挿入すると 1062 になった)
