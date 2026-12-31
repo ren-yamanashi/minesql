@@ -210,6 +210,7 @@ rules: {
 		links:            [{to: "rules.alter-method"}]
 		source:           {section: "方式の判定", lines: [216]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "INPLACE で、テーブルを作り直す。strict モードでないときに NULL を許さない定義にする変更と、主キーに昇格した UNIQUE キーのカラムに NULL を許す変更は、COPY で行う"}]
 	}
 	"add-foreign-key": {
 		of:               "ddl"
@@ -219,6 +220,7 @@ rules: {
 		links:            [{to: "rules.alter-method", part: "rows.`ADD FOREIGN KEY`", as: "refines"}]
 		source:           {section: "方式の判定", lines: [212, 213]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "外部キーの検査を無効にしたときだけ、INPLACE にできる"}]
 	}
 	"add-primary-key": {
 		of:    "ddl"
@@ -245,6 +247,7 @@ rules: {
 		links:            [{to: "rules.alter-method", part: "rows.`DROP PRIMARY KEY`", as: "refines"}]
 		source:           {section: "方式の判定", lines: [214, 215]}
 		differsFromMySQL: ["rows.1"]
+		inMySQL:          [{part: "rows.1", text: "COPY で行う。NULL を許さない UNIQUE キーを主キーに昇格させ、なければ隠しクラスタ化インデックスを作る"}]
 	}
 	"instant-definition": {
 		of:        "ddl"

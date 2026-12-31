@@ -117,13 +117,13 @@
     "pages": ["ddl-overview", "ddl-log-operate"]
   },
   "responsibilities.no-encryption-log": {
-    "reason": "Not shown yet: the overview and the simulation of the DDL log name the kinds of records that MineSQL has, without those of the encryption that it leaves out"
+    "pages": ["ddl-questions"]
   },
   "responsibilities.no-special-ddl": {
-    "reason": "Not shown yet: the overview names the changes that MineSQL has, without the full-text indexes, spatial indexes, partitions and virtual columns that it leaves out"
+    "pages": ["ddl-questions"]
   },
   "responsibilities.no-tablespace-choice": {
-    "reason": "Not shown yet: the overview says that each table has its own file, without saying that a user cannot choose the tablespace"
+    "pages": ["ddl-questions"]
   },
   "rationales.log-in-table": {
     "pages": ["ddl-overview"]
@@ -138,7 +138,7 @@
     "pages": ["ddl-overview", "ddl-build-operate"]
   },
   "rationales.same-as-innodb": {
-    "reason": "Not shown yet: the page of the ways marks where the way of a change differs from that of MySQL, without saying that the rest of the DDL is as in InnoDB 8.4"
+    "pages": ["ddl-questions"]
   },
   "flows.build-index": {
     "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate", "ddl-build-operate"]
@@ -258,7 +258,7 @@
     "pages": ["ddl-inplace-operate"]
   },
   "rules.row-log-config": {
-    "reason": "Left out: the simulation of INPLACE says that it fixes the size of a block and the limit of the file, which the configuration file gives"
+    "pages": ["ddl-questions"]
   },
   "rules.apply-row-log": {
     "pages": ["ddl-inplace-operate"]
@@ -369,10 +369,10 @@
     "reason": "Left out: the simulation of the DDL log says that this does not occur, since an index whose creation failed is not in the definition of the table, and so is no target of a deletion"
   },
   "rules.record-kinds": {
-    "reason": "Not shown yet: the overview and the simulation of the DDL log name the kinds of records, without the two kinds of MySQL that MineSQL leaves out"
+    "pages": ["ddl-questions"]
   },
   "rules.log-schema": {
-    "reason": "Not shown yet: the overview says that the DDL log is a hidden table, without its schema"
+    "pages": ["ddl-questions"]
   },
   "rules.log-keys": {
     "reason": "Left out: the simulation of the DDL log says that it does not draw the ID of the thread, since one DDL runs at a time"
@@ -414,7 +414,7 @@
     "pages": ["ddl-overview", "ddl-log-operate", "ddl-inplace-operate"]
   },
   "rules.print-replay": {
-    "reason": "Left out: the simulation of the DDL log says that it does not write to the error log"
+    "pages": ["ddl-questions"]
   },
   "rules.transaction-start": {
     "pages": ["ddl-log-operate", "ddl-inplace-operate"]

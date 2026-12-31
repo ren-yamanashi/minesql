@@ -111,6 +111,7 @@ rules: {
 		]
 		source:           {section: "INPLACE と行ログ", lines: [323]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "システム変数で持つ"}]
 	}
 	"apply-row-log": {
 		of:     "ddl.rowLog"
