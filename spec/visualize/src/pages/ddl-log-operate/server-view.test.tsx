@@ -18,7 +18,7 @@ describe("ServerView", () => {
 
             // THEN
             expect(text).not.toMatch(/undefined|NaN|null|\[object/);
-            for (const { kind } of server.log) expect(text).toContain(kind);
+            for (const { id, thread, kind } of server.log) expect(text).toContain(`\n${id}\n\n${thread}\n\n${kind}\n`);
           }
         });
       }),

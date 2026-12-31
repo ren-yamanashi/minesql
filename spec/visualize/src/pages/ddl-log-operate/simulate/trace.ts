@@ -50,10 +50,10 @@ export class Trace {
     if (last !== undefined) last.server = this.server;
   }
 
-  /** Adds a record with the next ID, and returns the ID. */
+  /** Adds a record of the thread with the next ID, and returns the ID. */
   insert(record: NewRecord, pending?: "inserted"): number {
-    const id = this.server.nextRecord;
-    this.set({ log: [...this.server.log, { ...record, id, pending }], nextRecord: id + 1 });
+    const { nextRecord: id, thread, log } = this.server;
+    this.set({ log: [...log, { ...record, id, thread, pending }], nextRecord: id + 1 });
     return id;
   }
 

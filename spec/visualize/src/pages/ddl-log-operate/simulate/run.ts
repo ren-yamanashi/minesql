@@ -1,12 +1,25 @@
-import { definitionOf, fileName, type Name, type Server, type Statement } from "../server";
+import {
+  definitionOf,
+  fileName,
+  type Name,
+  type Server,
+  type Session,
+  type Statement,
+  type Thread,
+  undeletedOf,
+} from "../server";
 import { crash, finish, isDone, replay, start } from "./finish";
 import { applyNewest } from "./replay";
-import { stepsOf } from "./statement";
+import { deleteInserted, stepsOf } from "./statement";
 import { type Frame, Trace } from "./trace";
 
 export type Operation =
   | { kind: "begin"; statement: Statement }
   | { kind: "fail next delete"; isOn: boolean }
+  /** Has the operations after it go to the other thread. */
+  | { kind: "switch"; thread: Thread }
+  /** Goes on with the DDL up to a record that another transaction inserted, which the DDL is yet to delete. */
+  | { kind: "advance to record" }
   | { kind: "advance" | "commit" | "roll back" | "replay" | "replay and crash" | "crash" | "start" };
 
 const STATEMENTS = { create: "CREATE TABLE", drop: "DROP TABLE", rename: "RENAME TABLE" } as const;
@@ -18,7 +31,9 @@ export function operationText(operation: Operation): string {
   if (operation.kind === "begin") return `${statementText(operation.statement)} を始める`;
   if (operation.kind === "fail next delete")
     return operation.isOn ? "次のファイルの削除を失敗させる" : "次のファイルの削除を失敗させない";
+  if (operation.kind === "switch") return `スレッド ${operation.thread} に移る`;
   return {
+    "advance to record": "DDL を進め、記録を消す前で止める",
     advance: "DDL を 1 ステップ進める",
     commit: "DDL をコミットする",
     "roll back": "DDL をロールバックする",
@@ -33,12 +48,27 @@ export function operationText(operation: Operation): string {
 const isFileLeft = ({ files }: Server, name: Name): boolean =>
   files.some((file) => file.isLeft === true && file.name === fileName(name));
 
+const namesOf = (statement: Statement): Name[] =>
+  statement.kind === "rename" ? [statement.name, statement.to] : [statement.name];
+
+/** Whether the DDL of the other thread is on a table of the name. */
+const isTaken = ({ other: { ddl } }: Server, name: Name): boolean =>
+  ddl !== undefined && namesOf(ddl.statement).includes(name);
+
 function canBegin(server: Server, statement: Statement): boolean {
-  if (server.phase !== "idle") return false;
+  if (server.phase !== "idle" || namesOf(statement).some((name) => isTaken(server, name))) return false;
   const isThere = definitionOf(server, statement.name) !== undefined;
   if (statement.kind === "create") return !isThere && !isFileLeft(server, statement.name);
   if (statement.kind === "drop") return isThere;
   return isThere && definitionOf(server, statement.to) === undefined && !isFileLeft(server, statement.to);
+}
+
+/** Whether the next step of the DDL has another transaction insert a record. */
+function canStopAtRecord(server: Server): boolean {
+  if (server.phase !== "ddl" || isDone(server) || undeletedOf(server, server) !== undefined) return false;
+  const trace = new Trace(server);
+  stepsOf(trace.ddl.statement)[trace.ddl.done](trace);
+  return undeletedOf(trace.server, trace.server) !== undefined;
 }
 
 export function canRun(server: Server, operation: Operation): boolean {
@@ -48,6 +78,10 @@ export function canRun(server: Server, operation: Operation): boolean {
       return canBegin(server, operation.statement);
     case "fail next delete":
       return server.failsNextDelete !== operation.isOn;
+    case "switch":
+      return operation.thread !== server.thread && phase !== "stopped" && phase !== "starting";
+    case "advance to record":
+      return canStopAtRecord(server);
     case "advance":
       return phase === "ddl" && !isDone(server);
     case "commit":
@@ -90,13 +124,30 @@ function begin(trace: Trace, statement: Statement): string {
   return "DDL のトランザクションが進行中";
 }
 
-function advance(trace: Trace): string {
+function advance(trace: Trace, stopsAtRecord: boolean): string {
   const { ddl } = trace;
   const steps = stepsOf(ddl.statement);
-  steps[ddl.done](trace);
+  // A step that stopped at its record has only the deletion left
+  if (undeletedOf(trace.server, trace.server) === undefined) steps[ddl.done](trace);
+  const inserted = undeletedOf(trace.server, trace.server);
+  if (stopsAtRecord && inserted !== undefined)
+    return `記録 ${inserted.id} は、DDL のトランザクションがまだ消していない`;
+  if (inserted !== undefined) deleteInserted(trace, inserted);
   trace.setLast({ ddl: { ...ddl, done: ddl.done + 1 } });
   const rest = steps.length - ddl.done - 1;
   return rest === 0 ? "ストレージエンジンの操作が終わり、コミットできる" : `残りは ${rest} ステップ`;
+}
+
+function switchThread(trace: Trace): string {
+  const { thread, phase, ddl, result, other } = trace.server;
+  // `canRun` lets no thread be left while the server is stopped or starting
+  const left: Session = { thread, phase: phase as Session["phase"], ddl, result };
+  trace.set({ thread: other.thread, phase: other.phase, ddl: other.ddl, result: other.result, other: left });
+  trace.show({
+    text: `スレッド ${other.thread} に移る`,
+    note: ddl === undefined ? undefined : `スレッド ${thread} の ${statementText(ddl.statement)} は、ここで止めておく`,
+  });
+  return `ここからの操作は、スレッド ${other.thread} が行う`;
 }
 
 function failNextDelete(trace: Trace, isOn: boolean): string {
@@ -115,8 +166,12 @@ function carryOut(trace: Trace, operation: Operation): string {
       return begin(trace, operation.statement);
     case "fail next delete":
       return failNextDelete(trace, operation.isOn);
+    case "switch":
+      return switchThread(trace);
+    case "advance to record":
+      return advance(trace, true);
     case "advance":
-      return advance(trace);
+      return advance(trace, false);
     case "commit":
     case "roll back":
       return finish(trace, operation.kind === "commit");

@@ -375,7 +375,7 @@
     "pages": ["ddl-questions"]
   },
   "rules.log-keys": {
-    "reason": "Left out: the simulation of the DDL log says that it does not draw the ID of the thread, since one DDL runs at a time"
+    "pages": ["ddl-log-operate"]
   },
   "rules.record-id": {
     "pages": ["ddl-log-operate"]

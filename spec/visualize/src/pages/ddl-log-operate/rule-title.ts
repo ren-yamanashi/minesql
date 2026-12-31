@@ -6,6 +6,7 @@ const TITLES: Record<string, string> = {
   "transaction-sync": "DDL のコミットでの、redo ログの同期",
   "discard-name": "内部形式の破棄の記録が持つ名前",
   "rename-names": "名前の変更の記録が持つ名前",
+  "log-keys": "DDL ログのキー",
   "replay-order": "再生する順",
   "replay-free-tree": "B+Tree の解放の再生",
   "replay-format-at-startup": "起動時の、内部形式の記録の再生",
