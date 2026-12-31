@@ -7,6 +7,7 @@ import {
   ownerOfExtent,
   pagesOf,
   type Place,
+  ROOT_PAGE,
   type SegmentName,
   segmentText,
   type Space,
@@ -113,10 +114,35 @@ function freeStep(trace: Trace, name: SegmentName): void {
   });
 }
 
-/** Frees the segment of the leaf nodes and then that of the branch nodes, one extent or one frag page at a time. */
-export function dropTree(trace: Trace): void {
-  for (const name of ["leaf", "branch"] as const) {
+/** Looks at the page of the segment header, which is the root page for both segments, before the segment is freed. */
+function checkHeader(trace: Trace, name: SegmentName): void {
+  trace.show({
+    text: `${segmentText[name]}: segment header のあるページ ${ROOT_PAGE} が使用中であることを確かめる`,
+    note: `extent ${extentOf(ROOT_PAGE)} の extent 記述子で、ページ ${ROOT_PAGE} の free bit は、使用中を示している`,
+    rules: [{ rule: "free-segment-header-free" }],
+    focus: { segment: name, pages: [ROOT_PAGE] },
+  });
+  if (trace.space.segments[name] !== undefined) return;
+  trace.show({
+    text: `${segmentText[name]}: 解放済みとみなして終える`,
+    note: "inode は既に未使用",
+    rules: [{ rule: "free-segment-done" }],
+    focus: { segment: name },
+  });
+}
+
+/**
+ * Frees the segment of the leaf nodes and then that of the branch nodes, one extent or one frag page at a time. With
+ * `stop` it ends once the segment of the leaf nodes is freed.
+ */
+export function dropTree(trace: Trace, stop?: "leaf"): void {
+  for (const name of stop === "leaf" ? (["leaf"] as const) : (["leaf", "branch"] as const)) {
+    checkHeader(trace, name);
     while (trace.space.segments[name] !== undefined) freeStep(trace, name);
   }
-  trace.end("B+Tree の全てのページが空きになり、専有していた extent はテーブルスペースに戻る");
+  trace.end(
+    stop === "leaf"
+      ? `${segmentText.leaf} のページは空きになり、${segmentText.branch} は残る`
+      : "B+Tree の全てのページが空きになり、専有していた extent はテーブルスペースに戻る",
+  );
 }

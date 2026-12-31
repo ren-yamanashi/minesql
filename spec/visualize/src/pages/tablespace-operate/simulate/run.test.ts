@@ -116,6 +116,22 @@ const everyOperation = async (check: (played: Played) => void): Promise<void> =>
     { numRuns: 1000 },
   );
 
+/** Checks the states that random lists of operations leave, with nothing reserved so that the B+Tree can be dropped. */
+const everySpace = async (check: (space: Space) => void): Promise<void> =>
+  await fc.assert(
+    fc.property(steps, (list) => check({ ...(play(list).at(-1)?.now ?? startSpace()), reserved: undefined })),
+    { numRuns: 300 },
+  );
+
+/** What the frames show that the model lacks, and the frames that say a result without being the last. */
+const unknownIn = (frames: readonly Frame[]): unknown[] => [
+  ...frames
+    .flatMap(({ rules: shown = [] }) => shown)
+    .filter((ref) => !isInRules(rules, ref) || ruleTitle(ref.rule) === ""),
+  ...missingEdgesIn(flows, frames),
+  ...frames.filter(({ result }, at) => (result !== undefined) !== (at === frames.length - 1)),
+];
+
 const has = (rule: string) => (played: Played) => rulesOf(played.frames).includes(rule);
 const SCENES: Record<string, (played: Played) => boolean> = {
   "the page of a request is chosen by the case 1": has("allocate-page/cases.1"),
@@ -627,9 +643,9 @@ describe("run", () => {
         expect([segments.leaf, segments.branch]).toEqual([undefined, undefined]);
         expect(lists.free.length + lists.freeFrag.length).toBe(limit / EXTENT);
         // One extent or one frag page in a frame. The last frag page takes the inode with it, and without a frag page
-        // the inode takes a frame of its own
+        // the inode takes a frame of its own. Each segment has one frame more, for the look at its segment header
         const counts = NAMES.map(
-          (name) => ownedBy(space, name).length + Math.max(fragsOf(space.segments[name]!).length, 1),
+          (name) => 1 + ownedBy(space, name).length + Math.max(fragsOf(space.segments[name]!).length, 1),
         );
         expect(frames).toHaveLength(counts[0] + counts[1]);
         // The segment of the branch nodes is left as it is until the one of the leaf nodes is freed
@@ -638,6 +654,110 @@ describe("run", () => {
       }),
       { numRuns: 1000 },
     );
+  });
+
+  it("looks at the root page, which has both segment headers, before it frees each segment", () => {
+    return everySpace((space) => {
+      // GIVEN
+      const frames = run(space, { kind: "drop" });
+
+      // WHEN
+      const looks = frames.filter((frame) => rulesOf([frame]).includes("free-segment-header-free"));
+
+      // THEN
+      expect(looks.map(({ focus }) => [focus?.segment, focus?.pages])).toEqual([
+        ["leaf", [2]],
+        ["branch", [2]],
+      ]);
+      expect(looks.map((frame) => frame.space.owners[2])).toEqual(["branch", "branch"]);
+      const leafEnd = frames.findIndex((frame) => frame.space.segments.leaf === undefined);
+      expect(looks.map((frame) => frames.indexOf(frame))).toEqual([0, leafEnd + 1]);
+      expect(rulesOf(frames)).not.toContain("free-segment-done");
+      expect(unknownIn(frames)).toEqual([]);
+    });
+  });
+
+  it("stops a drop once the segment of the leaf nodes is freed, and leaves the segment of the branch nodes", () => {
+    return everySpace((space) => {
+      // GIVEN
+      const whole = run(space, { kind: "drop" });
+
+      // WHEN
+      const frames = run(space, { kind: "drop", stop: "leaf" });
+      const now = last(frames);
+
+      // THEN
+      expect([now.segments.leaf, now.segments.branch]).toEqual([undefined, space.segments.branch]);
+      expect([pagesOfOwner(now, "leaf"), pagesOfOwner(now, "branch")]).toEqual([[], pagesOfOwner(space, "branch")]);
+      // The inode page stays, because the inode of the branch nodes is in use
+      expect(now.owners[1]).toBe("management");
+      const count = 1 + ownedBy(space, "leaf").length + Math.max(fragsOf(space.segments.leaf!).length, 1);
+      expect(frames.map((frame) => frame.space)).toEqual(whole.slice(0, count).map((frame) => frame.space));
+      expect(unknownIn(frames)).toEqual([]);
+    });
+  });
+
+  it("takes a segment whose inode is unused as freed when a stopped drop runs again, and frees the other", () => {
+    return everySpace((space) => {
+      // GIVEN
+      const half = last(run(space, { kind: "drop", stop: "leaf" }));
+
+      // WHEN
+      const frames = run(half, { kind: "drop" });
+
+      // THEN
+      expect(frames.slice(0, 3).map((frame) => [frame.focus?.segment, ...rulesOf([frame])])).toEqual([
+        ["leaf", "free-segment-header-free"],
+        ["leaf", "free-segment-done"],
+        ["branch", "free-segment-header-free"],
+      ]);
+      expect(frames.slice(0, 3).map((frame) => frame.space)).toEqual([half, half, half]);
+      expect(rulesOf(frames.slice(3))).not.toContain("free-segment-done");
+      expect(frames).toHaveLength(
+        3 + ownedBy(space, "branch").length + Math.max(fragsOf(space.segments.branch!).length, 1),
+      );
+      expect(last(frames)).toEqual(last(run(space, { kind: "drop" })));
+      expect(unknownIn(frames)).toEqual([]);
+    });
+  });
+
+  it("lets a stopped drop only go on to its end", () => {
+    return everySpace((space) => {
+      // GIVEN
+      const half = last(run(space, { kind: "drop", stop: "leaf" }));
+
+      // WHEN
+      const others: Operation[] = [
+        ...NAMES.map((name) => allocate(0, "none", name)),
+        ...freeablePages(half).map((page): Operation => ({ kind: "free", page })),
+        { kind: "reserve", as: "normal", extents: 1 },
+        { kind: "reserve", as: "cleanup", extents: 1 },
+        { kind: "drop", stop: "leaf" },
+      ];
+
+      // THEN
+      expect(others.map((operation) => run(half, operation))).toEqual(others.map(() => []));
+      expect(canRun(half, { kind: "drop" })).toBe(true);
+      expect(canRun(last(run(half, { kind: "drop" })), { kind: "drop" })).toBe(false);
+    });
+  });
+
+  it("shows the ratio of the reservation, which is 12.5, with the condition of the margin", () => {
+    return everyOperation(({ operation, frames }) => {
+      // GIVEN
+      if (operation.kind !== "allocate") return;
+
+      // WHEN
+      const withMargin = frames.filter((frame) => rulesOf([frame]).includes("reserve-margin"));
+
+      // THEN
+      // Every frame that says which case applies, of which a request has none when it fails for lack of a reservation
+      expect(withMargin.length).toBe(frames.filter((frame) => partOf([frame], "allocate-page") !== undefined).length);
+      for (const frame of withMargin) {
+        expect(rulesOf([frame])).toContain("reserve-factor");
+        expect(frame.note).toContain("× 12.5 / 100");
+      }
+    });
   });
 
   it("shows only what the model has, and the result at the last step alone", () => {
