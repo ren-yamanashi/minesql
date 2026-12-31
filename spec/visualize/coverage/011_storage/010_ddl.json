@@ -27,7 +27,7 @@
     "pages": ["ddl-inplace-operate"]
   },
   "elements.ddl.buildFile": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-build-operate"]
   },
   "elements.ddl.copyMark": {
     "pages": ["ddl-overview", "ddl-alter-operate"]
@@ -45,16 +45,16 @@
     "pages": ["ddl-overview", "ddl-log-operate"]
   },
   "elements.btree": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-build-operate"]
   },
   "elements.recovery": {
     "pages": ["ddl-log-operate"]
   },
   "elements.redo": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-build-operate"]
   },
   "elements.buffer": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-build-operate"]
   },
   "elements.undo": {
     "pages": ["ddl-overview"]
@@ -81,7 +81,7 @@
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "relations.build-file-btree": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-build-operate"]
   },
   "relations.row-log-btree": {
     "pages": ["ddl-overview", "ddl-inplace-operate"]
@@ -111,7 +111,7 @@
     "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "responsibilities.build-index": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-build-operate"]
   },
   "responsibilities.log": {
     "pages": ["ddl-overview", "ddl-log-operate"]
@@ -135,13 +135,13 @@
     "pages": ["ddl-overview"]
   },
   "rationales.sort-then-load": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-build-operate"]
   },
   "rationales.same-as-innodb": {
     "reason": "Not shown yet: the page of the ways marks where the way of a change differs from that of MySQL, without saying that the rest of the DDL is as in InnoDB 8.4"
   },
   "flows.build-index": {
-    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate", "ddl-build-operate"]
   },
   "flows.create-table": {
     "pages": ["ddl-log-operate"]
@@ -161,8 +161,20 @@
   "rules.alter-method": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
+  "rules.write-sorted-run": {
+    "pages": ["ddl-build-operate"]
+  },
+  "rules.merge-runs": {
+    "pages": ["ddl-build-operate"]
+  },
+  "rules.add-node-pointer": {
+    "pages": ["ddl-build-operate"]
+  },
+  "rules.copy-to-root": {
+    "pages": ["ddl-build-operate"]
+  },
   "rules.build-threads": {
-    "reason": "Left out: the simulation of INPLACE says that it does the scan, the sort and the bulk load in one step each, without threads that run at the same time"
+    "pages": ["ddl-build-operate"]
   },
   "rules.create-rollback": {
     "pages": ["ddl-log-operate", "ddl-alter-operate"]
@@ -174,16 +186,16 @@
     "pages": ["ddl-questions", "ddl-alter-operate"]
   },
   "rules.keep-scan-order": {
-    "pages": ["ddl-overview", "ddl-alter-operate"]
+    "pages": ["ddl-overview", "ddl-alter-operate", "ddl-build-operate"]
   },
   "rules.bulk-load-no-redo": {
-    "pages": ["ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]
+    "pages": ["ddl-inplace-operate", "ddl-questions", "ddl-alter-operate", "ddl-build-operate"]
   },
   "rules.fill-factor": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-build-operate"]
   },
   "rules.next-page": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-build-operate"]
   },
   "rules.one-row-log": {
     "pages": ["ddl-overview", "ddl-inplace-operate"]
@@ -201,16 +213,16 @@
     "pages": ["ddl-inplace-operate", "ddl-questions"]
   },
   "rules.reserved-space": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-build-operate"]
   },
   "rules.build-defaults": {
-    "reason": "Not shown yet: the overview and the simulation of INPLACE show the steps of the build, without its memory and the number of its threads"
+    "pages": ["ddl-build-operate"]
   },
   "rules.build-file-directory": {
-    "reason": "Not shown yet: the overview and the simulation of INPLACE show what the temporary file of the build holds, not where it is"
+    "pages": ["ddl-build-operate"]
   },
   "rules.build-config": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-build-operate"]
   },
   "rules.row-log-of-index": {
     "pages": ["ddl-overview", "ddl-inplace-operate"]

@@ -106,7 +106,13 @@
 ### インデックスの構築
 
 - クラスタ化インデックスを読み、一時ファイルでマージソートして挿入する: [ddl0impl-loader.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/ddl0impl-loader.h#L41-L43)
+  - メモリがいっぱいになるたびと、走査の終わりに、並べ替えて一時ファイルに書く: [ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1421-L1586)、[ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1195-L1213)
+  - 一時ファイルの中の並びを 2 つずつ、1 つになるまでマージする: [ddl0merge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0merge.cc#L463-L528)、[ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L2002-L2037)、[ddl0impl-merge.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/ddl0impl-merge.h#L52)
+  - 各スレッドの一時ファイルをマージしながら一括ロードする: [ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1769-L1839)
 - 一括ロードはレベルごとにページを埋め、最後のページを上のレベルへ確定する: [btr0load.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0load.h#L92-L109)
+  - 終えたページへのノードポインタを親のレベルに入れる: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L939-L983)
+  - 各レベルの最後のページを、下のレベルから順に確定する: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L1201-L1228)
+  - 最も上のレベルのページをルートのページにコピーし、コピーの元を解放する: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L1230-L1272)
 - 走査を複数のスレッドで行う: [ddl0par-scan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0par-scan.cc#L103-L106)
 - 構築に使うメモリの大きさとスレッドの数: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6362-L6370)
 - 一括ロードはページの中身を redo ログに書かない: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L317-L318)
@@ -118,6 +124,8 @@
 - ディレクトリの指定がなければサーバーの一時ディレクトリに置く: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L1986-L1990)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L2461-L2465)
 - 空けておく量 (割合 100 のクラスタ化インデックスはページの 1/16、それ以外は割合から): [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L398-L403)、[dict0dict.ic](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dict.ic#L816-L818)
 - 次のページに移る条件 (2 件そろうまでは移らない): [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L745-L767)
+  - 割合は、リーフノードのページにも上のレベルのページにも当てる: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L756-L764)
+  - スロットが増える分: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L746-L747)、[page0page.ic](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L589-L594)
 - 割合の既定 100、範囲 10〜100: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22703-L22705)
 - 構築に使うメモリの既定 1 MiB とスレッドの数の既定 4: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L1112-L1122)
 

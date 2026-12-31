@@ -1,0 +1,12 @@
+/* The shared style colors no exception and no note. The rules of the page have one exception at most */
+.ddl-build-explanation[data-applies="exceptions.1"] .rules-exception,
+.ddl-build-explanation[data-applies="notes.1"] .ddl-build-notes > li:nth-child(1) {
+  background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
+}
+
+.ddl-build-notes {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
