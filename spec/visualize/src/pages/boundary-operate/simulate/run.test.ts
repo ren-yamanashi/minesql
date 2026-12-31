@@ -37,6 +37,7 @@ const PARTS: Record<string, string[]> = {
   "who-checks-range-end": ["cases.1", "cases.2", "cases.3", "otherwise", "notes.2"],
   "range-end-by-engine-condition": ["rows.1", "rows.2", "notes.1"],
   "range-end-by-engine-buffer": ["rows.1", "rows.2"],
+  "cursor-after-fill": ["notes.4"],
 };
 
 // The tests with random statements can take longer than the default of 5 seconds on a slow machine
@@ -628,8 +629,13 @@ describe("the examples", () => {
       // THEN
       const stopped = shown.filter((list) => list.includes("range-end-by-engine-condition/rows.1"));
       expect(stopped).toHaveLength(1);
+      expect(stopped[0]).toContain("cursor-after-fill/notes.4");
       expect(shown.at(-1)).toEqual(
-        sorted(`operations/rows.${isBackward ? "前" : "次"}の行を読む`, "range-end-by-engine-condition/notes.1"),
+        sorted(
+          `operations/rows.${isBackward ? "前" : "次"}の行を読む`,
+          "range-end-by-engine-condition/notes.1",
+          "cursor-after-fill/notes.4",
+        ),
       );
       expect(shown.flat().filter((one) => one.startsWith("range-end-by-engine-buffer"))).toEqual([]);
       expect(calls.at(-1)?.read).toEqual([]);

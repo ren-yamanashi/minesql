@@ -83,7 +83,9 @@ function cursorAfter(conditions: Conditions, { moves }: Call, { isFilling, row, 
   if (stop === "range-end" && !conditions.hasCondition) return ["forget-cursor"];
   if (stop === "mismatch") return isFilling ? ["cursor-before-unmatched"] : [];
   const goesOn = moves > 0 && isPrefetching(conditions, moves - 1);
-  return isFilling && (row !== undefined || goesOn) ? ["cursor-after-fill"] : [];
+  if (!isFilling || (row === undefined && !goesOn)) return [];
+  // With a record buffer too, the place is kept, and the call after the stored rows does not go on from it
+  return [stop === "range-end" && getsBuffer(conditions) ? "cursor-after-fill/notes.4" : "cursor-after-fill"];
 }
 
 function rangeEnd(conditions: Conditions, { row, stop }: Reading): string[] {
@@ -127,7 +129,7 @@ export function rulesOfOver(conditions: Conditions, call: Call): RuleRef[] {
   return [
     ...requested(conditions, call),
     ...(conditions.hasCondition
-      ? ["range-end-by-engine-condition/notes.1"]
+      ? ["range-end-by-engine-condition/notes.1", "cursor-after-fill/notes.4"]
       : ["range-end-by-engine-buffer/rows.2", "forget-cursor"]),
   ].map(ruleRef);
 }

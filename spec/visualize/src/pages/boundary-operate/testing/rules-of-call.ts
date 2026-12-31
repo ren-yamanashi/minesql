@@ -57,11 +57,15 @@ const APPLIES: Record<string, Applies> = {
     !hasBuffer(facts.conditions) &&
     !facts.conditions.hasCondition &&
     !isEquality(facts.conditions),
-  "cursor-after-fill": (facts) =>
-    facts.call.isFilling &&
-    (hasRow(facts) || facts.call.goesOn) &&
-    !(facts.call.stop === 3 && !facts.conditions.hasCondition) &&
-    facts.call.stop !== 2,
+  "cursor-after-fill": (facts) => {
+    const { conditions, call } = facts;
+    // The fourth note is of the stop past the end, and of the call after the stored rows
+    const isKeptUnused = conditions.hasCondition && hasBuffer(conditions);
+    if (call.kind === "over") return isKeptUnused && "notes.4";
+    if (!call.isFilling || !(hasRow(facts) || call.goesOn) || call.stop === 2) return false;
+    if (call.stop !== 3) return true;
+    return isKeptUnused ? "notes.4" : conditions.hasCondition;
+  },
   "cursor-before-unmatched": ({ call }) => call.isFilling && call.stop === 2,
   "backward-point-range": ({ conditions }) => conditions.isPoint && conditions.isBackward && "otherwise",
   "forget-cursor": ({ conditions, call }) => (call.stop === 3 || call.kind === "over") && !conditions.hasCondition,
