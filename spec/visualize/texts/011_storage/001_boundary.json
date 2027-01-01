@@ -1874,7 +1874,7 @@
   "src/pages/boundary-operate/meta.ts": {
     "module": "011_storage/001_boundary",
     "texts": [
-      "シミュレーション (SELECT)",
+      "シミュレーション",
       "範囲の SELECT で、サーバーはストレージエンジンに何を要求し、何が返り、ストレージエンジンの中で何が起きるか"
     ]
   },
@@ -2369,7 +2369,7 @@
   "src/pages/boundary-write/meta.ts": {
     "module": "011_storage/001_boundary",
     "texts": [
-      "シミュレーション (INSERT・UPDATE・DELETE)",
+      "シミュレーション",
       "行の挿入・更新・削除で、サーバーはストレージエンジンに何を要求し、AUTO_INCREMENT の値とトランザクションはどう進むか"
     ]
   },

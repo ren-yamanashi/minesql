@@ -1,6 +1,7 @@
 import { Component, Suspense, type ReactNode } from "react";
 import { moduleHref, moduleId, models } from "../model/model";
 import { href, hrefWith, useRoute } from "../route/route";
+import { navigationOf, tabsOf } from "./navigation";
 import { pages } from "./pages";
 import "./shell.css";
 
@@ -25,6 +26,7 @@ class PageBoundary extends Component<{ address: string; children: ReactNode }, {
 export function Shell() {
   const route = useRoute();
   const page = pages.find((candidate) => candidate.name === route.page) ?? pages[0];
+  const tabs = tabsOf(pages, page);
   return (
     <div className="shell">
       <header className="shell-header">
@@ -41,21 +43,33 @@ export function Shell() {
           ))}
         </select>
         <nav className="shell-nav">
-          {pages
-            .filter(({ order }) => order !== undefined)
-            .map((candidate) => (
-              <a
-                key={candidate.name}
-                className={candidate.isAside ? "is-aside" : undefined}
-                href={href(candidate.name)}
-                aria-current={candidate === page ? "page" : undefined}
-                title={candidate.question}
-              >
-                {candidate.title}
-              </a>
-            ))}
+          {navigationOf(pages, page).map(({ label, page: target, isCurrent }) => (
+            <a
+              key={target.name}
+              className={target.isAside ? "is-aside" : undefined}
+              href={href(target.name)}
+              aria-current={isCurrent ? "page" : undefined}
+              title={target.question}
+            >
+              {label}
+            </a>
+          ))}
         </nav>
       </header>
+      {tabs.length > 0 && (
+        <nav className="shell-tabs" aria-label={page?.group}>
+          {tabs.map((tab) => (
+            <a
+              key={tab.name}
+              href={href(tab.name)}
+              aria-current={tab.name === page?.name ? "page" : undefined}
+              title={tab.question}
+            >
+              {tab.title}
+            </a>
+          ))}
+        </nav>
+      )}
       <main className="shell-main">
         {page === undefined ? (
           <p>ページがありません</p>
