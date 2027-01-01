@@ -1,29 +1,8 @@
 import { KEY_STEP, type Name } from "../scale";
-import { type ReadView, sees, type Statement } from "../server";
-import { start, switchToReadWrite } from "./start";
+import { sees, type Statement } from "../server";
+import { openView, start, switchToReadWrite } from "./start";
 import { takeLock } from "./lock";
 import type { Trace } from "./trace";
-
-/** Makes the Read View of the transaction, which copies the array of the IDs and the limit of the numbers. */
-function openView(trace: Trace, name: Name): ReadView {
-  const { ids, numbers, counter, numberLimit } = trace.server;
-  const { id, view } = trace.of(name);
-  if (view !== undefined) return view;
-  const made = { creator: id, active: ids.filter((one) => one !== id), hiddenFrom: counter, numberLimit };
-  trace.set(name, { view: made });
-  const limit =
-    numbers.length > 0
-      ? `番号の一覧の最小の番号 ${numberLimit}`
-      : `番号の一覧が空になった時点の、次に払い出す値 ${numberLimit}`;
-  const copied = `ID の配列 [${ids.join(", ")}] ${ids.includes(id) ? `から、自分の ID ${id} を除いて` : "を"}コピーする`;
-  trace.show({
-    text: "Read View を作る",
-    note: `${copied}。トランザクション番号の下限は、${limit}`,
-    rules: [{ rule: "copy-ids" }, { rule: "smallest-number" }],
-    focus: { views: [name], parts: ["ids", "numbers"] },
-  });
-  return made;
-}
 
 function readByView(trace: Trace, name: Name, row: number): void {
   const isOld = trace.of(name).view !== undefined;

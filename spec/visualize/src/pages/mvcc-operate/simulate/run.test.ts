@@ -111,6 +111,15 @@ const SCENES: Record<string, (played: Played) => boolean> = {
   "the purge removes a row": has("clustered-removable/cases.1"),
   "the purge leaves a row that was inserted again": has("clustered-removable/otherwise"),
   "a worker of the purge has nothing to do": has("worker-does-nothing"),
+  "the purge adds a thread": (played) =>
+    has("adjust-threads/rows.1")(played) && played.now.purgeThreads > played.before.purgeThreads,
+  "the purge has every thread of the setting for a longer History List": (played) =>
+    has("adjust-threads/rows.1")(played) && played.now.purgeThreads === played.before.purgeThreads,
+  "the purge takes a thread away": (played) =>
+    has("adjust-threads/rows.2")(played) && played.now.purgeThreads < played.before.purgeThreads,
+  "the purge keeps its last thread after work": (played) =>
+    has("adjust-threads/rows.2")(played) && played.before.purgeThreads === 1,
+  "the purge keeps its threads without work": has("adjust-threads"),
   // The step that removes the row has this rule alone, and the one that compares has the visibility beside it
   "a rollback removes a row put back to a delete mark": ({ frames }) =>
     frames.some(({ rules: refs = [] }) => refs.length === 1 && refs[0].rule === "remove-restored-delete-marked"),
@@ -227,10 +236,71 @@ describe("run", () => {
     const lists = [[], [begin("T1"), read("T1", 10)], [begin("T1"), update("T1", 10, 110), read("T1", 10)]];
 
     // WHEN
-    const shown = lists.map((list) => rulesOf(run(after(startServer(), list), purge).slice(0, 1)));
+    const shown = lists.map((list) => rulesOf(run(after(startServer(), list), purge).slice(1, 2)));
 
     // THEN
     expect(shown).toEqual([["purge-view-without-open-view"], ["purge-view"], ["purge-view", "purge-view-creator"]]);
+  });
+
+  it("takes a thread of the purge away after work under a History List no longer, and adds one for a longer one", () => {
+    // GIVEN rounds after one committed update, after another, after two more, and after nothing
+    const changed = (value: number) => [begin("T1"), update("T1", 10, value), commit("T1")];
+    const lists = [changed(1), [purge, ...changed(2)], [purge, ...changed(3), ...changed(4)], [purge]];
+
+    // WHEN
+    const rounds = lists.map((_, at) => run(after(startServer(), lists.slice(0, at + 1).flat()), purge));
+
+    // THEN
+    expect(rounds.map((frames) => frames.at(-1)?.server.purgeThreads)).toEqual([4, 3, 4, 4]);
+    expect(rounds.map(([first]) => rulesOf([first]).join(" "))).toEqual([
+      "adjust-threads/rows.1 purge-threads-default/rows.それより多い",
+      "adjust-threads/rows.2",
+      "adjust-threads/rows.1 purge-threads-default/rows.それより多い",
+      "adjust-threads",
+    ]);
+    expect(rounds.map(([first]) => first.note)).toEqual([
+      "最初の回は、設定の数の 4 本から増減し、History List の長さを 0 件と比べる。History List の undo ログは 1 件で、0 件より多い。使うスレッドは設定の数の 4 本に達しているので、増やさない",
+      "History List の undo ログは 1 件で、前の回を始めたときの 1 件より多くない。前の回の後にサーバーに処理があったので、使うスレッドを 1 本減らして、3 本にする",
+      "History List の undo ログは 2 件で、前の回を始めたときの 1 件より多い。使うスレッドを 1 本増やして、4 本にする",
+      "History List の undo ログは 0 件で、前の回を始めたときの 2 件より多くない。前の回の後にサーバーに処理が無かったので、使うスレッドは 4 本のまま",
+    ]);
+  });
+
+  it("keeps the last thread of the purge after work", () => {
+    // GIVEN one committed update before each of five rounds
+    const list = [1, 2, 3, 4, 5].flatMap((value) => [begin("T1"), update("T1", 10, value), commit("T1"), purge]);
+
+    // WHEN
+    const rounds = [4, 8, 12, 16, 20].map((at) => run(after(startServer(), list.slice(0, at - 1)), purge));
+
+    // THEN
+    expect(rounds.map((frames) => frames.at(-1)?.server.purgeThreads)).toEqual([4, 3, 2, 1, 1]);
+    expect(rounds.at(-1)?.[0].note).toBe(
+      "History List の undo ログは 1 件で、前の回を始めたときの 1 件より多くない。前の回の後にサーバーに処理があったが、使うスレッドは 1 本なので、減らさない",
+    );
+  });
+
+  it("uses in each round of the purge the threads that the History List and the work of the server give", () => {
+    return everyOperation(({ operation, frames, before, now, expectedBefore, expected }) => {
+      // GIVEN
+      if (operation.kind !== "purge") {
+        expect(now.purgeThreads).toBe(before.purgeThreads);
+        return;
+      }
+      const isLonger = expectedBefore.history.length > expectedBefore.measured;
+
+      // WHEN
+      const [first] = frames;
+
+      // THEN
+      expect(now.purgeThreads).toBe(expected.threads);
+      expect(rulesOf([first])[0]).toBe(
+        isLonger ? "adjust-threads/rows.1" : expectedBefore.hasWork ? "adjust-threads/rows.2" : "adjust-threads",
+      );
+      expect(frames.find(({ rules: refs }) => refs?.[0]?.rule === "collect")?.text ?? "").toMatch(
+        new RegExp(`^$|この回に使う ${expected.threads} 本のスレッドに分ける$`),
+      );
+    });
   });
 
   it("returns what was committed when the Read View was made, under the own changes", () => {
@@ -367,7 +437,7 @@ describe("run", () => {
     const ended = [1, 2, 3, 4, 5].flatMap((value) => [begin("T1"), update("T1", 10, value), commit("T1")]);
 
     // WHEN
-    const [, first] = run(after(startServer(), ended), purge);
+    const [, , first] = run(after(startServer(), ended), purge);
 
     // THEN
     expect(first.note).toContain("次に古いトランザクション番号 106 で、列に戻す");
@@ -485,6 +555,8 @@ describe("run", () => {
       "1 件の undo ログを読み終え、0 件のレコードを消した",
       "2 件の undo ログを読み終え、1 件のレコードを消した",
       "1 件の undo ログを読み終え、0 件のレコードを消した",
+      "1 件の undo ログを読み終え、0 件のレコードを消した",
+      "2 件の undo ログを読み終え、0 件のレコードを消した",
       "トランザクション 103 が変えた行が、すべて変更前に戻った",
     ]);
   });
@@ -493,6 +565,7 @@ describe("run", () => {
     // GIVEN
     const older = "previous-version/rows.既存の行の更新 previous-version-from-copy restore-system-columns";
     const cleaning = "truncate-at-position position-limit truncate-history/rows.位置より小さい";
+    const atSetting = "adjust-threads/rows.1 purge-threads-default/rows.それより多い";
     const expected = {
       "最初の Consistent Read で Read View を作る": [
         "view-creation/rows.REPEATABLE READ copy-ids",
@@ -510,6 +583,7 @@ describe("run", () => {
       ],
       後から挿入された行を読む: ["visibility/rows.2", "insert-pointer-ends insert-has-no-previous"],
       "Read View が残っている間のパージ": [
+        atSetting,
         "purge-view",
         "purge-order read-oldest skip-log-without-delete-mark requeue/otherwise",
         "purge-limit",
@@ -517,19 +591,36 @@ describe("run", () => {
         cleaning,
       ],
       削除した行を消すパージ: [
+        atSetting,
         "purge-view-without-open-view",
         "purge-order read-oldest records-to-purge requeue/cases.1",
         "purge-order read-oldest skip-log-without-delete-mark requeue/cases.1",
-        "collect",
+        "collect coordinator-removes",
         "worker-does-nothing needs-purge",
         "clustered-removable/cases.1 worker-removes",
         cleaning,
       ],
       同じ主キーで挿入し直した行のパージ: [
+        atSetting,
         "purge-view-without-open-view",
         "purge-order read-oldest records-to-purge requeue/cases.1",
-        "collect",
+        "collect coordinator-removes",
         "clustered-removable/otherwise worker-removes",
+        cleaning,
+      ],
+      使うスレッドを減らすパージ: [
+        "adjust-threads/rows.2",
+        "purge-view-without-open-view",
+        "purge-order read-oldest skip-log-without-delete-mark requeue/cases.1",
+        "",
+        cleaning,
+      ],
+      使うスレッドを増やすパージ: [
+        atSetting,
+        "purge-view-without-open-view",
+        "purge-order read-oldest skip-log-without-delete-mark requeue/cases.1",
+        "purge-order read-oldest skip-log-without-delete-mark requeue/cases.1",
+        "",
         cleaning,
       ],
       削除マークつきに戻した行を消すロールバック: [
@@ -604,7 +695,7 @@ describe("run", () => {
       ["commit-without-write"],
       ["view-creation/rows.REPEATABLE READ copy-ids creator-not-in-list", "visibility/rows.1", "skip-delete-marked"],
       ["view-creation/rows.REPEATABLE READ copy-ids", "visibility/rows.4", ""],
-      ["purge-view-without-open-view", "", "", ""],
+      ["adjust-threads purge-threads-default/rows.それより多い", "purge-view-without-open-view", "", "", ""],
     ]);
   });
 

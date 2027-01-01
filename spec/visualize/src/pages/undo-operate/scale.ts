@@ -10,8 +10,8 @@ export type SessionId = (typeof SESSIONS)[number];
 export const SEGMENTS = [0, 1] as const;
 export type SegmentId = (typeof SEGMENTS)[number];
 
-/** The slots of a rollback segment, which two transactions with two undo logs each never use up. */
-export const SLOTS = 4;
+/** The slots of a rollback segment, one fewer than two transactions with two undo logs each need. */
+export const SLOTS = 3;
 /** The cells of a page. A header of an undo log and an undo log record take one each. */
 export const PAGE_CELLS = 8;
 /** The used cells from which a page is too full to be kept for another transaction, which are 3/4 of it. */
@@ -26,7 +26,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "ロールバックセグメントと undo スロットの数",
     real: "undo テーブルスペースごとに 128 (既定)。スロットは 1024 (16 KB のページ)。空きのスロットが無ければエラーを返す",
-    here: `undo テーブルスペースごとに 1 つ。スロットは ${SLOTS} つで、使い切ることは無い`,
+    here: `undo テーブルスペースごとに 1 つ。スロットは ${SLOTS} つ`,
   },
   {
     name: "undo ページの大きさと、使用量",
@@ -67,6 +67,11 @@ export const scaled: { name: string; real: string; here: string }[] = [
     name: "トランザクションとステートメントの始まり",
     real: "BEGIN で始め、最初の書き込みで読み書きになる。ステートメントは、SQL の 1 文",
     here: "最初の変更で始める。1 つのステートメントで、行を何回でも変えられる。ステートメントの途中でコミットすると、先にステートメントを終える",
+  },
+  {
+    name: "変更がエラーになった後",
+    real: "ステートメントか、トランザクション全体を戻す",
+    here: "エラーを返すところで止まる。同じステートメントの前の変更は、「今のステートメントだけを戻す」のボタンを押すまで残る",
   },
   {
     name: "行の読み取り",
