@@ -551,6 +551,19 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     expect(lastOf(frames).rows.find(({ key }) => key === 20)?.value).toBe(28);
   });
 
+  it("names the row log at a commit only while the DDL keeps one", () => {
+    // GIVEN
+    const before = after(startServer("add column"), [update("T1", 20, 28)]);
+    const during = after(startServer("add column"), [advance, update("T1", 20, 28)]);
+    const rebuilt = after(startServer("add column"), [...times(5), update("T1", 20, 28)]);
+
+    // WHEN
+    const notes = [before, during, rebuilt].map((server) => run(server, commit("T1"))[0].note);
+
+    // THEN
+    expect(notes).toEqual([undefined, "コミットでは、行ログにも、新しいテーブルにも書かない", undefined]);
+  });
+
   it("offers no change of a row after it has changed the primary key", () => {
     // GIVEN
     const rebuilt = after(startServer("change primary key"), times(7));

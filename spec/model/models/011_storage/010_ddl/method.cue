@@ -18,7 +18,7 @@ rules: {
 			{key: ["`MODIFY COLUMN` による型の変更"], value: ["COPY"]},
 			{key: ["`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更"], value: ["INPLACE で、定義の長さだけを書き換える"]},
 			{key: ["`ADD FOREIGN KEY`"], value: ["COPY で、既存の行を検査する"]},
-			{key: ["`DROP FOREIGN KEY`"], value: ["INPLACE で、テーブルを作り直さない"]},
+			{key: ["`DROP FOREIGN KEY`"], value: ["INPLACE で、テーブルを作り直さず、定義だけを書き換える"]},
 		]
 		links: [
 			{to: "responsibilities.decide-method", as: "refines"},

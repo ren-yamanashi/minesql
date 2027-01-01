@@ -718,6 +718,18 @@ describe("run", { timeout: 60_000 }, () => {
     expect([loaded, flushed].map(({ server }) => server.index?.isDirty)).toEqual([true, false]);
   });
 
+  it("names the row log and the index at a commit only while the DDL keeps the row log", () => {
+    // GIVEN
+    const before = after(startServer("add index"), [update("T1", 20, 28)]);
+    const during = after(startServer("add index"), [advance, update("T1", 20, 28)]);
+
+    // WHEN
+    const notes = [before, during].map((server) => run(server, commit("T1"))[0].note);
+
+    // THEN
+    expect(notes).toEqual([undefined, "コミットでは、行ログにも、作るインデックスにも書かない"]);
+  });
+
   it("shows the state of the index that a DML after a failure finds", () => {
     // GIVEN a DDL that has failed
     const updates = [update("T1", 10, 48), update("T1", 20, 18), update("T1", 30, 38), update("T1", 40, 28)];

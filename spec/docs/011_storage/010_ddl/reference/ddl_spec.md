@@ -50,6 +50,7 @@
 - InnoDB が扱う変更の集合 (作り直しの有無、INSTANT で許すもの): [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L121-L175)
 - 型の変更は INPLACE にできない: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1003-L1018)
 - 外部キーの追加は、外部キーの検査が有効なら INPLACE にできない: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1020-L1027)
+- 外部キーの削除は、テーブルを作り直さず、定義だけを書き換える: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L164-L166)、[handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6786-L6795)
 - VARCHAR の長さの変更が INPLACE にならない条件: [field.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/field.cc#L153-L183)
   - 定義の長さだけを書き換える: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6557-L6565)
 - `ADD COLUMN` / `DROP COLUMN` が INPLACE に回る条件と、`ALGORITHM=INSTANT` のときのエラー: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1040-L1097)

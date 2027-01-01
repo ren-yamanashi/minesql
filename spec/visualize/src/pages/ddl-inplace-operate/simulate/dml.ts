@@ -183,6 +183,10 @@ const COMMIT_NOTES = {
   rebuild: "コミットでは、行ログにも、新しいテーブルにも書かない",
 } as const;
 
+/** The note of a commit while the DDL keeps a row log. */
+const commitNote = ({ rowLog, statement }: Server): string | undefined =>
+  rowLog === undefined ? undefined : COMMIT_NOTES[isRebuild(statement) ? "rebuild" : "index"];
+
 /** Ends the transaction, which undoes its changes from the newest when it rolls back. */
 export function endTransaction(trace: Trace, by: Name, isCommitted: boolean): string {
   const { id, changes } = transactionOf(trace, by);
@@ -190,9 +194,7 @@ export function endTransaction(trace: Trace, by: Name, isCommitted: boolean): st
   trace.set({ transactions: { ...trace.server.transactions, [by]: undefined } });
   trace.show({
     text: `${by} のトランザクションが終わる`,
-    note: isCommitted
-      ? COMMIT_NOTES[isRebuild(trace.server.statement) ? "rebuild" : "index"]
-      : "すべての変更を戻し終えた",
+    note: isCommitted ? commitNote(trace.server) : "すべての変更を戻し終えた",
   });
   return `${by} のトランザクションは、${isCommitted ? "コミットした" : "ロールバックした"}`;
 }
