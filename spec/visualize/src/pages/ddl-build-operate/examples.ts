@@ -29,6 +29,11 @@ export const examples: readonly Example[] = [
     operations: stages(4),
   },
   {
+    title: "割合を 80 に下げる",
+    server: sorted("secondary", { fill: 80 }, full),
+    operations: stages(2),
+  },
+  {
     title: "割合を 50 に下げる",
     server: sorted("secondary", { fill: 50 }, full),
     operations: stages(2),

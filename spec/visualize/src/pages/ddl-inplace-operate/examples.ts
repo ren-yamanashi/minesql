@@ -94,6 +94,11 @@ export const examples: readonly Example[] = [
     operations: [advance, update("T1", 20, 28), commit("T1"), advance],
   },
   {
+    title: "ADD COLUMN の作り直しが終わった後に、挿入、更新、削除する",
+    server: after(startServer("add column"), times(4)),
+    operations: [advance, insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30)],
+  },
+  {
     title: "主キーを (c, id) に変える間に、c を更新する",
     server: startServer("change primary key"),
     operations: [advance, update("T1", 20, 38), commit("T1"), ...times(6)],
