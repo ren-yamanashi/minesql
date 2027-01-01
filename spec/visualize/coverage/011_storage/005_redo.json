@@ -315,7 +315,7 @@
     "pages": ["redo-checkpoint-operate"]
   },
   "rules.newest-modification-lsn": {
-    "pages": ["redo-questions"]
+    "pages": ["redo-questions", "redo-commit-operate"]
   },
   "rules.type-groups": {
     "pages": ["redo-layouts"]
@@ -366,7 +366,7 @@
     "pages": ["redo-layouts"]
   },
   "rules.undo-first": {
-    "pages": ["redo-overview", "redo-questions"]
+    "pages": ["redo-overview", "redo-questions", "redo-commit-operate"]
   },
   "rules.unique-field-count": {
     "pages": ["redo-layouts"]
@@ -522,10 +522,10 @@
     "pages": ["redo-commit-operate", "redo-questions"]
   },
   "rules.cpu-usage-interval": {
-    "pages": ["redo-questions"]
+    "pages": ["redo-questions", "redo-commit-operate"]
   },
   "rules.cpu-usage": {
-    "pages": ["redo-questions"]
+    "pages": ["redo-questions", "redo-commit-operate"]
   },
   "rules.wait-event-index": {
     "pages": ["redo-commit-operate"]
@@ -537,7 +537,7 @@
     "pages": ["redo-commit-operate"]
   },
   "rules.wait-config": {
-    "reason": "Not shown yet: the simulation of the commit and the question about the spin show how a committing thread spins and sleeps, without the statement that the settings of the wait are values of the configuration file"
+    "pages": ["redo-commit-operate"]
   },
   "rules.writer-capacity": {
     "pages": ["redo-checkpoint-operate"]

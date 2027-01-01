@@ -65,6 +65,23 @@ export const examples: readonly Example[] = [
   },
   { title: "同じ主キーで挿入し直した行のパージ", server: from(...deletedAndInserted), operation: purge },
   {
+    title: "使うスレッドを減らすパージ",
+    server: from(...whole("T2", update("T2", 10, 110)), purge, ...whole("T2", update("T2", 10, 120))),
+    operation: purge,
+  },
+  {
+    title: "使うスレッドを増やすパージ",
+    server: from(
+      ...whole("T2", update("T2", 10, 110)),
+      purge,
+      ...whole("T2", update("T2", 10, 120)),
+      purge,
+      ...whole("T2", update("T2", 10, 130)),
+      ...whole("T3", update("T3", 20, 210)),
+    ),
+    operation: purge,
+  },
+  {
     title: "削除マークつきに戻した行を消すロールバック",
     server: from(...deletedAndInserted, purge),
     operation: { by: "T3", kind: "rollback" },

@@ -29,7 +29,7 @@ export function undoTo(trace: Trace, name: Name, limit: number, others: RuleRef[
         : `番号 ${numbers} の undo ログレコードで、変更を${records.length > 1 ? "新しい順に" : ""}戻す`,
     note:
       records.length === 0
-        ? "このトランザクションの変更で、戻していないものは無い"
+        ? `この${isWhole ? "トランザクション" : "ステートメント"}の変更で、戻していないものは無い`
         : `${isWhole ? "undo ログレコードの番号の下限は 0" : `セーブポイントの番号は ${limit}`}。次の undo ログレコードの番号も ${limit} に戻る`,
     rules: [
       ...others,

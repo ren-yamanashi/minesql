@@ -258,13 +258,13 @@
     "pages": ["mvcc-operate"]
   },
   "rules.purge-threads-default": {
-    "pages": ["mvcc-questions"]
+    "pages": ["mvcc-questions", "mvcc-operate"]
   },
   "rules.coordinator-removes": {
-    "pages": ["mvcc-overview"]
+    "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "rules.adjust-threads": {
-    "pages": ["mvcc-questions"]
+    "pages": ["mvcc-questions", "mvcc-operate"]
   },
   "rules.purge-config": {
     "reason": "Not shown yet: the pages give the default values, without the configuration file that holds them"

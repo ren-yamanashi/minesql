@@ -37,8 +37,17 @@ export type EndStep =
   | "sync-redo"
   | "back-to-not-started";
 
+/** The statements that put the session in a BEGIN. */
+export type Begin = "begin" | "begin-with-snapshot";
+export const BEGINS: Record<Begin, string> = {
+  begin: "BEGIN",
+  "begin-with-snapshot": "START TRANSACTION WITH CONSISTENT SNAPSHOT",
+};
+
 export type Ending = {
   kind: "commit" | "rollback";
+  /** The statement that the commit comes before, which the session goes on with after the last step. */
+  begin?: Begin;
   /** The row of `commit-without-write-order` for a transaction without an undo log. */
   row?: string;
   steps: readonly EndStep[];
@@ -83,8 +92,8 @@ export type Server = {
   /** The next value that the counter gives out. */
   counter: number;
   given: readonly { value: number; use: "ID" | "番号"; by: Name }[];
-  /** The value of the counter on the page, once a multiple of 256 has been given out. */
-  page?: number;
+  /** The value of the counter on the page, which the startup and each multiple of 256 that is given out write. */
+  page: number;
   ids: readonly number[];
   table: readonly { id: number; name: Name }[];
   numbers: readonly { number: number; name: Name }[];
@@ -128,6 +137,7 @@ export function startServer(): Server {
     rows: Object.fromEntries(ROWS.map((row) => [row, [{ value: row * 10, by: FIRST_VALUE - 1 }]])),
     nextRow: Math.max(...ROWS) + KEY_STEP,
     counter: FIRST_VALUE,
+    page: FIRST_VALUE,
     given: [],
     ids: [],
     table: [],
