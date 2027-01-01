@@ -89,7 +89,7 @@ flows: {
 			{to: "rules.build-threads"},
 			{to: "rules.flush-before-apply"},
 		]
-		source: {section: "インデックスの構築", lines: [390, 391, 407, 409, 410, 415, 423, 424, 425]}
+		source: {section: "インデックスの構築", lines: [391, 392, 408, 410, 411, 416, 424, 425, 426]}
 	}
 }
 
@@ -104,7 +104,7 @@ rules: {
 			{to: "flows.build-index", part: "steps.scan", as: "refines"},
 			{to: "rules.build-memory", from: "when"},
 		]
-		source: {section: "インデックスの構築", lines: [392]}
+		source: {section: "インデックスの構築", lines: [393]}
 	}
 	"build-memory": {
 		of:    "ddl"
@@ -141,7 +141,7 @@ rules: {
 			{to: "rules.build-io-buffer", from: "otherwise"},
 			{to: "rules.write-sorted-run"},
 		]
-		source: {section: "インデックスの構築", lines: [393, 395, 396, 397, 398, 405, 406]}
+		source: {section: "インデックスの構築", lines: [394, 396, 397, 398, 399, 406, 407]}
 	}
 	"build-share": {
 		of:         "ddl"
@@ -155,7 +155,7 @@ rules: {
 			{to: "rules.build-config", from: "expression"},
 			{to: "rules.build-threads", from: "expression"},
 		]
-		source: {section: "インデックスの構築", lines: [394]}
+		source: {section: "インデックスの構築", lines: [395]}
 	}
 	"build-io-buffer": {
 		of:     "ddl"
@@ -177,7 +177,7 @@ rules: {
 			{to: "rules.build-memory"},
 			{to: "elements.ddl.buildFile"},
 		]
-		source: {section: "インデックスの構築", lines: [396, 399, 400, 401, 402, 403, 404]}
+		source: {section: "インデックスの構築", lines: [397, 400, 401, 402, 403, 404, 405]}
 	}
 	"merge-runs": {
 		of:        "ddl.buildFile"
@@ -192,7 +192,7 @@ rules: {
 			{to: "flows.build-index", part: "steps.sort", as: "refines"},
 			{to: "rules.write-sorted-run", as: "follows"},
 		]
-		source: {section: "インデックスの構築", lines: [407]}
+		source: {section: "インデックスの構築", lines: [408]}
 	}
 	"build-duplicate-key": {
 		of:    "ddl.buildFile"
@@ -205,7 +205,7 @@ rules: {
 			{to: "rules.write-sorted-run"},
 			{to: "rules.merge-runs"},
 		]
-		source: {section: "インデックスの構築", lines: [408]}
+		source: {section: "インデックスの構築", lines: [409]}
 	}
 	"add-node-pointer": {
 		of:     "ddl"
@@ -224,7 +224,7 @@ rules: {
 			{to: "rules.next-page", from: "rows.ページを終えて次のページに移るとき"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [410, 411, 412]}
+		source: {section: "インデックスの構築", lines: [411, 412, 413]}
 	}
 	"copy-to-root": {
 		of:        "ddl"
@@ -238,7 +238,7 @@ rules: {
 			{to: "rules.add-node-pointer", part: "rows.すべてのエントリーを入れた後", as: "follows"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [410, 413]}
+		source: {section: "インデックスの構築", lines: [411, 414]}
 	}
 	"build-threads": {
 		of:        "ddl"
@@ -254,7 +254,7 @@ rules: {
 			{to: "rules.build-defaults"},
 			{to: "rules.keep-scan-order", from: "exceptions.1"},
 		]
-		source: {section: "インデックスの構築", lines: [414, 416]}
+		source: {section: "インデックスの構築", lines: [415, 417]}
 	}
 	"keep-scan-order": {
 		of:         "ddl"
@@ -270,7 +270,7 @@ rules: {
 			{to: "elements.ddl.buildFile"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [415, 416]}
+		source: {section: "インデックスの構築", lines: [416, 417]}
 	}
 	"release-filling-page": {
 		of:    "ddl"
@@ -289,7 +289,7 @@ rules: {
 			{to: "rules.build-memory", from: "when"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [417, 418, 420]}
+		source: {section: "インデックスの構築", lines: [418, 419, 421]}
 	}
 	"list-filling-page": {
 		of:    "ddl"
@@ -302,7 +302,7 @@ rules: {
 			{to: "rules.bulk-load-no-redo"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "インデックスの構築", lines: [419]}
+		source: {section: "インデックスの構築", lines: [420]}
 	}
 	"bulk-load-no-redo": {
 		of:         "ddl"
@@ -316,7 +316,7 @@ rules: {
 			{to: "elements.redo"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "インデックスの構築", lines: [421, 422]}
+		source: {section: "インデックスの構築", lines: [422, 423]}
 	}
 	"fill-factor": {
 		of:        "ddl"
@@ -338,7 +338,7 @@ rules: {
 			{to: "rules.build-config"},
 			{to: "rules.add-node-pointer", from: "notes.2"},
 		]
-		source: {section: "インデックスの構築", lines: [426, 427, 428]}
+		source: {section: "インデックスの構築", lines: [427, 428, 429]}
 	}
 	"next-page": {
 		of:    "ddl"
@@ -366,7 +366,7 @@ rules: {
 			{to: "rules.reserved-space", from: "cases.3"},
 			{to: "elements.btree", from: "notes.2"},
 		]
-		source: {section: "インデックスの構築", lines: [429, 430, 431, 432]}
+		source: {section: "インデックスの構築", lines: [430, 431, 432, 433]}
 	}
 	"reserved-space": {
 		of:         "ddl"
@@ -402,7 +402,7 @@ rules: {
 			{to: "rules.fill-factor"},
 			{to: "rules.next-page", part: "cases.3"},
 		]
-		source: {section: "インデックスの構築", lines: [433, 434, 435, 436, 437, 438]}
+		source: {section: "インデックスの構築", lines: [434, 435, 436, 437, 438, 439]}
 	}
 	"build-defaults": {
 		of:     "ddl"
@@ -419,14 +419,14 @@ rules: {
 			{part: "rows.構築のスレッドの数", subject: "構築のスレッドの数の既定", value: 4},
 		]
 		links:  [{to: "rules.build-config"}]
-		source: {section: "インデックスの構築", lines: [439]}
+		source: {section: "インデックスの構築", lines: [440]}
 	}
 	"build-file-directory": {
 		of:        "ddl.buildFile"
 		shape:     "invariant"
 		statement: "一時ファイルは、設定で指定したディレクトリか、サーバーの一時ディレクトリに置く"
 		links:     [{to: "rules.build-config"}]
-		source:    {section: "インデックスの構築", lines: [440]}
+		source:    {section: "インデックスの構築", lines: [441]}
 	}
 	"build-config": {
 		of:        "ddl"
@@ -438,7 +438,7 @@ rules: {
 			{to: "rules.build-threads"},
 			{to: "rules.build-file-directory"},
 		]
-		source:           {section: "インデックスの構築", lines: [442, 443]}
+		source:           {section: "インデックスの構築", lines: [443, 444]}
 		differsFromMySQL: true
 		inMySQL:          [{text: "システム変数またはセッション変数で持つ"}]
 	}
@@ -453,7 +453,7 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "precedes"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [448]}
+		source: {section: "COPY の中間テーブル", lines: [449]}
 	}
 	"copy-insert": {
 		of:        "ddl.copyMark"
@@ -465,7 +465,7 @@ rules: {
 			{to: "elements.undo"},
 			{to: "elements.lock"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [449]}
+		source: {section: "COPY の中間テーブル", lines: [450]}
 	}
 	"clear-copy-mark": {
 		of:        "ddl.copyMark"
@@ -478,6 +478,6 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "follows"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [450]}
+		source: {section: "COPY の中間テーブル", lines: [451]}
 	}
 }

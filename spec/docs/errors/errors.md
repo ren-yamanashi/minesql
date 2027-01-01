@@ -190,6 +190,7 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
 | COPY で行う `ALTER TABLE` で、外部キーが参照するカラムに、COPY でしかできない `MODIFY COLUMN` をした                | `ER_FK_COLUMN_CANNOT_CHANGE_CHILD`                  | 1833 | `HY000`  | `Cannot change column '%-.192s': used in a foreign key constraint '%-.192s' of table '%-.192s'`                                                                                           |
 | 行ログの一時ファイルの大きさが上限に達した                                                                          | `ER_INNODB_ONLINE_LOG_TOO_BIG`                      | 1799 | `HY000`  | `Creating index '%-.192s' required more than 'innodb_online_alter_log_max_size' bytes of modification log. Please try again.`                                                             |
 | INPLACE で `AUTO_INCREMENT` のカラムを足す `ALTER TABLE` で、カラムの型の最大値を振った後に、値を振る行が残っている | `ER_AUTOINC_READ_FAILED`                            | 1467 | `HY000`  | `Failed to read auto-increment value from storage engine`                                                                                                                                 |
+| COPY で行う `ALTER TABLE` で、`AUTO_INCREMENT` のカラムを先頭に持つ主キーの値が重複する                             | `ER_DUP_ENTRY`                                      | 1062 | `23000`  | `ALTER TABLE causes auto_increment resequencing, resulting in duplicate entry '%-.192s' for key '%-.192s'`                                                                                |
 | 作り終えたインデックスで、DDL のコミットまでの間に一意のキーが重なった                                              | `ER_DUP_UNKNOWN_IN_INDEX`                           | 1859 | `23000`  | `Duplicate entry for key '%-.192s'`                                                                                                                                                       |
 
 - 1845 と 1846 の最初の `%s` には使えない方式、最後の `%s` には代わりに使える方式が入る
@@ -230,6 +231,11 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
   - 例: `Maximum row versions reached for table db1/t. No more columns can be added or dropped instantly. Please use COPY/INPLACE.`
 - 1799 の `%-.192s` には、作っていたインデックスの名前が入る
   - 主キーを変えずにテーブルを作り直すときは `PRIMARY` が入る
+- `AUTO_INCREMENT` のカラムを先頭に持つ主キーの重複の 1062 は、書式に `ER_DUP_ENTRY_AUTOINCREMENT_CASE` (1569) のものを使う
+  - 埋め込む値は、「書き込みの値と制約」の 1062 と同じ
+  - 例: 主キー `id` が 0、1、20 の 3 行を持つテーブルで、`id` に `AUTO_INCREMENT` の属性を付ける
+    - `ALTER TABLE causes auto_increment resequencing, resulting in duplicate entry '1' for key 't.PRIMARY'`
+  - 重複したのが主キーでないインデックスなら、「書き込みの値と制約」の 1062 の書式を使う
 - 1859 の `%-.192s` にはインデックスの名前だけが入り、1062 と違って重複した値もテーブル名も入らない
   - 例: `Duplicate entry for key 'uu'`
   - インデックスの構築中と行ログの適用中に見つけた重複は、1062 になる

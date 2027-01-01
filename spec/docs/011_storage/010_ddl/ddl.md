@@ -182,6 +182,7 @@ flowchart LR
     - `MODIFY COLUMN` で `VARCHAR` か `VARBINARY` の最大のバイト数を伸ばすだけの変更: INPLACE で、定義の長さだけを書き換える
     - `MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付けるか外す変更: COPY
       - 属性を付ける変更では、値が 0 の行に、挿入の採番と同じ手順で値を振る
+        - 振った値が他の行の値と重複すれば、エラーにする
       - 例: 主キー `id` が 0、10、20 の 3 行を持つテーブルで、`id` に属性を付ける
         - `id` は 1、10、20 になり、カウンタは 21 になる
     - `MODIFY COLUMN` で NULL を許すかどうかだけを変える変更: INPLACE で、テーブルを作り直す

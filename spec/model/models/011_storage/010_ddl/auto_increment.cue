@@ -15,7 +15,7 @@ rules: {
 			{to: "rules.auto-increment-with-instant"},
 			{to: "rules.allowed-operations", part: "cases.2"},
 		]
-		source: {section: "方式の判定", lines: [209]}
+		source: {section: "方式の判定", lines: [210]}
 	}
 	"auto-increment-key": {
 		of:    "ddl"
@@ -38,13 +38,14 @@ rules: {
 			{to: "rules.add-auto-increment"},
 			{to: "rules.give-auto-increment"},
 		]
-		source: {section: "方式の判定", lines: [204, 205, 206, 207, 208]}
+		source: {section: "方式の判定", lines: [205, 206, 207, 208, 209]}
 	}
 	"give-auto-increment": {
-		of:        "ddl"
-		shape:     "invariant"
-		on:        "`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付ける変更"
-		statement: "値が 0 の行に、挿入の採番と同じ手順で値を振る"
+		of:         "ddl"
+		shape:      "invariant"
+		on:         "`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付ける変更"
+		statement:  "値が 0 の行に、挿入の採番と同じ手順で値を振る"
+		exceptions: [{when: "振った値が他の行の値と重複する", statement: "エラーにする"}]
 		examples: [{
 			given:  "主キー `id` が 0、10、20 の 3 行を持つテーブルで、`id` に属性を付ける"
 			result: "`id` は 1、10、20 になり、カウンタは 21 になる"
@@ -56,7 +57,7 @@ rules: {
 			{to: "flows.copy", part: "steps.copy-rows"},
 			{to: "rules.copy-insert"},
 		]
-		source: {section: "方式の判定", lines: [184, 185, 186]}
+		source: {section: "方式の判定", lines: [184, 185, 186, 187]}
 	}
 	"auto-increment-with-instant": {
 		of:    "ddl"
@@ -68,7 +69,7 @@ rules: {
 			{to: "rules.add-auto-increment", as: "refines"},
 			{to: "rules.method-by-algorithm", part: "rows.`ALGORITHM=INSTANT`", as: "refines"},
 		]
-		source: {section: "方式の判定", lines: [218]}
+		source: {section: "方式の判定", lines: [219]}
 	}
 	"inplace-auto-increment": {
 		of:    "ddl"
@@ -114,7 +115,7 @@ rules: {
 			{to: "flows.inplace", part: "steps.build"},
 			{to: "flows.build-index", part: "steps.is-order-kept"},
 		]
-		source: {section: "方式の判定", lines: [210, 211, 212, 213, 214, 219, 220, 221]}
+		source: {section: "方式の判定", lines: [211, 212, 213, 214, 215, 220, 221, 222]}
 	}
 	"copy-auto-increment": {
 		of:        "ddl"
@@ -140,7 +141,7 @@ rules: {
 			{to: "flows.copy", part: "steps.copy-rows"},
 			{to: "rules.copy-insert"},
 		]
-		source: {section: "方式の判定", lines: [215, 219, 220, 222]}
+		source: {section: "方式の判定", lines: [216, 220, 221, 223]}
 	}
 	"counter-after-alter": {
 		of:     "ddl"
@@ -157,6 +158,6 @@ rules: {
 		]
 		refs:   [{kind: "module", target: "011_storage/001_boundary"}]
 		links:  [{to: "rules.add-auto-increment", as: "refines"}]
-		source: {section: "方式の判定", lines: [216, 217]}
+		source: {section: "方式の判定", lines: [217, 218]}
 	}
 }
