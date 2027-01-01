@@ -32,25 +32,22 @@ export const FILLS = [10, 50, 80, 100] as const;
 export const MIN_FILL = 10;
 export const MAX_FILL = 100;
 
-/** The sizes of the memory of the build that the reader chooses from, as how many entries it holds. */
-export const MEMORIES = [4, 6, 8] as const;
+/** The sizes of the memory of the build that the reader chooses from, in KiB. The last one is the default of the server. */
+export const MEMORIES = [24, 32, 40, 48, 1024] as const;
 export type Memory = (typeof MEMORIES)[number];
 /** How many indexes a build makes. */
 export const INDEXES = 1;
 
 export const ROOT_PAGE = 4;
 
+export const memoryText = (kib: number): string => (kib % 1024 === 0 ? `${kib / 1024} MiB` : `${kib} KiB`);
+
 /** What this page leaves out or fixes, against the specification. */
 export const scaled: readonly ScaledItem[] = [
   {
     name: "構築に使うメモリの大きさ",
     real: "1 MiB が既定で、サーバーの設定ファイルで変えられる",
-    here: `バイトの数でなく、入るエントリーの数で表し、${MEMORIES.join("、")} 件分から選ぶ`,
-  },
-  {
-    name: "エントリーを集めるメモリの大きさ",
-    real: "構築に使うメモリの大きさを、走査のスレッドの数と作るインデックスの数の積で割る。割った値がページの大きさより小さいときは、ページの大きさにする。それ以外は、割った値がごく小さいときを除いて、一時ファイルへの入出力のバッファーの分を引く",
-    here: "同じ割り算をし、割った値をそのまま使う。エントリーの数で表すので、ページの大きさとは比べない",
+    here: `行が ${ROWS.length} 件だけなので、小さい値も入れて、${MEMORIES.map(memoryText).join("、")} から選ぶ。入るエントリーの数は、エントリーを集めるメモリの大きさを、レコードの大きさで割って求める`,
   },
   {
     name: "スレッドの数",
@@ -94,8 +91,13 @@ export const scaled: readonly ScaledItem[] = [
   },
   {
     name: "フラッシュリストに入れる時点",
-    real: "主キーの順が変わらない作り直しでは、メモリ 1 回分のエントリーを入れるたびに、まだ埋めているリーフノードのページもフラッシュリストに入れる",
+    real: "主キーの順が変わらない作り直しでは、埋めている途中のリーフノードのページのラッチを、ページを作ってから最初に解放するとき、そのページをフラッシュリストに入れる",
     here: "リーフノードのページは、どの場合も、ページを終えたときに入れる",
+  },
+  {
+    name: "ページのラッチ",
+    real: "主キーの順が変わらない作り直しでは、メモリがいっぱいになるたびに、メモリのエントリーを挿入し、埋めている途中のリーフノードのページのラッチを解放する。解放したページのラッチは、次のエントリーを挿入する前に取り直す。走査の終わりの挿入の後は、解放せずに一括ロードを終える",
+    here: "ラッチは描かない",
   },
   {
     name: "ページの書き出し",

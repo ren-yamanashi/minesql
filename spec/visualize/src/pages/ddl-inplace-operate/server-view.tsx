@@ -123,7 +123,8 @@ function Tree({ server: { index, newTable, next, statement }, focus }: Props) {
         )}
         {index !== undefined && (
           <p>
-            作成の状態: <strong>{index.state}</strong>、判定に使う ID: {index.trxId}
+            作成の状態: <strong>{index.state}</strong>、作ったトランザクションの ID: {index.trxId}
+            {index.rowLogId !== undefined && `、行ログの最大の ID: ${index.rowLogId}`}
             {index.isCorrupted && "、破損の印が付いている"}
             {index.isDirty && "、ページはまだ書き出していない"}
           </p>

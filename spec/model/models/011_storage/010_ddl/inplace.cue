@@ -162,7 +162,7 @@ flows: {
 			{to: "responsibilities.inplace", as: "refines"},
 			{to: "rules.inplace-phases"},
 		]
-		source: {section: "INPLACE", lines: list.Concat([[405, 407], list.Range(408, 419, 1), [427]])}
+		source: {section: "INPLACE", lines: list.Concat([[479, 481], list.Range(482, 493, 1), [501]])}
 	}
 }
 
@@ -174,7 +174,7 @@ rules: {
 		sequence:   ["準備", "本体", "コミット"]
 		quantities: [{part: "statement", subject: "ストレージエンジンの段の数", value: 3, unit: "つ"}]
 		links:      [{to: "flows.inplace"}]
-		source:     {section: "INPLACE と行ログ", lines: [237]}
+		source:     {section: "INPLACE と行ログ", lines: [293]}
 	}
 	"inplace-ddl-log": {
 		of:     "ddl.log"
@@ -192,7 +192,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.B+Tree の解放", from: "rows.テーブルを作り直さずに、インデックスを消した"},
 			{to: "elements.ddl.log.record", part: "kinds.動的メタデータの控えの削除", from: "rows.テーブルを作り直した"},
 		]
-		source: {section: "INPLACE", lines: [422, 424]}
+		source: {section: "INPLACE", lines: [496, 498]}
 	}
 	"prepare-ddl-log": {
 		of:        "ddl.log"
@@ -205,7 +205,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "rules.write-by-operation", part: "rows.ロールバックしたら取り消す操作 (作成の類)", as: "refines"},
 		]
-		source: {section: "INPLACE", lines: [421]}
+		source: {section: "INPLACE", lines: [495]}
 	}
 	"commit-rebuild": {
 		of:        "ddl"
@@ -226,7 +226,7 @@ rules: {
 			{to: "flows.rename-table", from: "notes.1"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "INPLACE", lines: [423, 424, 425, 426]}
+		source: {section: "INPLACE", lines: [497, 498, 499, 500]}
 	}
 	"index-states": {
 		of:     "ddl.index"
@@ -242,7 +242,7 @@ rules: {
 		]
 		quantities: [{subject: "インデックスの作成の状態の数", value: 4, unit: "つ"}]
 		links:      [{to: "elements.ddl.index", part: "attributes.作成の状態"}]
-		source:     {section: "INPLACE と行ログ", lines: [274, 275, 276, 277, 279]}
+		source:     {section: "INPLACE と行ログ", lines: [330, 331, 332, 333, 335]}
 	}
 	"fail-build-of-index": {
 		of:    "ddl.index"
@@ -255,7 +255,7 @@ rules: {
 			{to: "rules.index-states", part: "rows.中止", as: "refines"},
 			{to: "elements.ddl.index", part: "attributes.破損の印"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [278]}
+		source: {section: "INPLACE と行ログ", lines: [334]}
 	}
 	"usable-index": {
 		of:        "ddl.index"
@@ -266,22 +266,29 @@ rules: {
 			"セカンダリインデックスなら、作成の状態が完了である",
 			"破損の印が付いていない",
 			"インデックスを作ったトランザクションの ID が、読むトランザクションの Read View から見える",
+			"走査で集めたエントリーをインデックスの構築の一時ファイルに書き終えるまでに、エントリーの挿入を行ログに書いたトランザクションがあれば、その ID のうち最大のものも、同じ Read View から見える",
 		]
 		rows: [
-			{when: ["yes", "yes", "yes"], then: "使える"},
-			{when: ["any", "any", "any"], then: "使えない"},
+			{when: ["yes", "yes", "yes", "yes"], then: "使える"},
+			{when: ["any", "any", "any", "any"], then: "使えない"},
 		]
-		notes: ["Read View がないか、ID が 0 なら見えるとみなす", "他のトランザクションの書き込みを止めず、テーブルを作り直さずに作ったインデックスでは、走査で集めたエントリーをインデックスの構築の一時ファイルに書き終えるまでに、エントリーの挿入を行ログに書いたトランザクションの ID の方が大きければ、そのうち最大の ID で判定する"]
-		refs:  [{kind: "module", target: "011_storage/007_mvcc"}]
+		notes: ["Read View がないか、ID が 0 なら見えるとみなす"]
+		refs: [
+			{kind: "module", target: "011_storage/007_mvcc"},
+			{kind: "sdr", target: "SDR-0040"},
+		]
 		links: [
 			{to: "elements.ddl.index", part: "attributes.作成の状態", from: "conditions.1"},
 			{to: "elements.ddl.index", part: "attributes.破損の印", from: "conditions.2"},
 			{to: "elements.ddl.index", part: "attributes.作ったトランザクションの ID", from: "conditions.3"},
+			{to: "elements.ddl.index", part: "attributes.挿入を行ログに書いたトランザクションの最大の ID", from: "conditions.4"},
 			{to: "rules.index-states"},
 			{to: "rules.unusable-index-error", from: "rows.2"},
-			{to: "rules.row-log-of-index", from: "notes.2"},
+			{to: "rules.row-log-of-index", from: "conditions.4"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [280, 281, 282, 283, 284, 285]}
+		source:           {section: "INPLACE と行ログ", lines: [336, 337, 338, 339, 340, 385, 386]}
+		differsFromMySQL: ["conditions.3", "conditions.4"]
+		inMySQL:          [{part: "conditions.4", text: "エントリーの挿入を行ログに書いたトランザクションの ID の方が大きければ、インデックスを作ったトランザクションの ID を見ずに、そのうち最大の ID だけで判定する。DDL のコミットより前に作った Read View でも、インデックスを使える場合がある"}]
 	}
 	"unusable-index-error": {
 		of:         "ddl.index"
@@ -299,7 +306,7 @@ rules: {
 			{to: "rules.usable-index"},
 			{to: "elements.ddl.index", part: "attributes.破損の印", from: "conditions.1"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [286, 287, 288]}
+		source: {section: "INPLACE と行ログ", lines: [342, 343, 344]}
 	}
 	"write-by-index-state": {
 		of:     "ddl.index"
@@ -323,7 +330,7 @@ rules: {
 			{to: "rules.row-log-limit", from: "rows.作成中"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [289, 290, 296, 297, 298]}
+		source: {section: "INPLACE と行ログ", lines: [345, 346, 352, 353, 354]}
 	}
 	"skip-corrupted-index": {
 		of:    "ddl.index"
@@ -336,7 +343,7 @@ rules: {
 			{to: "rules.write-by-index-state"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [299]}
+		source: {section: "INPLACE と行ログ", lines: [355]}
 	}
 	"mark-duplicate-key": {
 		of:    "ddl.index"
@@ -357,6 +364,6 @@ rules: {
 			{to: "elements.btree", from: "notes.1"},
 			{to: "flows.inplace", part: "steps.instruct-commit", from: "notes.4"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [291, 292, 293, 294, 295]}
+		source: {section: "INPLACE と行ログ", lines: [347, 348, 349, 350, 351]}
 	}
 }

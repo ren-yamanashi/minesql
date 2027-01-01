@@ -167,6 +167,12 @@
   "rules.build-memory": {
     "pages": ["ddl-build-operate"]
   },
+  "rules.build-share": {
+    "pages": ["ddl-build-operate"]
+  },
+  "rules.build-io-buffer": {
+    "pages": ["ddl-build-operate"]
+  },
   "rules.merge-runs": {
     "pages": ["ddl-build-operate"]
   },
@@ -196,6 +202,12 @@
   },
   "rules.keep-scan-order": {
     "pages": ["ddl-overview", "ddl-alter-operate", "ddl-build-operate", "ddl-inplace-operate"]
+  },
+  "rules.release-filling-page": {
+    "pages": ["ddl-build-operate"]
+  },
+  "rules.list-filling-page": {
+    "pages": ["ddl-build-operate"]
   },
   "rules.bulk-load-no-redo": {
     "pages": ["ddl-inplace-operate", "ddl-questions", "ddl-alter-operate", "ddl-build-operate"]
@@ -299,14 +311,38 @@
   "rules.varchar-length": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
+  "rules.varchar-to-varbinary": {
+    "pages": ["ddl-methods"]
+  },
   "rules.instant-fallback": {
-    "pages": ["ddl-methods", "ddl-alter-operate"]
+    "pages": ["ddl-questions", "ddl-methods", "ddl-alter-operate"]
   },
   "rules.instant-error": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.visible-column-limit": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
+  },
+  "rules.add-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.auto-increment-key": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.give-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.auto-increment-with-instant": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.inplace-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.copy-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.counter-after-alter": {
+    "pages": ["ddl-methods"]
   },
   "rules.rename-referenced-column": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
@@ -319,6 +355,36 @@
   },
   "rules.method-by-algorithm": {
     "pages": ["ddl-alter-operate"]
+  },
+  "rules.lock-clause": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.allowed-operations": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.lock-error": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.lock-with-instant": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.inplace-without-writes": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.foreign-key-types": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.matching-types": {
+    "pages": ["ddl-methods", "ddl-questions"]
+  },
+  "rules.define-foreign-key-types": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.modify-foreign-key-type": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.drop-foreign-key-column": {
+    "pages": ["ddl-methods"]
   },
   "rules.copy-foreign-key-column": {
     "pages": ["ddl-methods", "ddl-alter-operate"]

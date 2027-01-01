@@ -3,7 +3,7 @@ import { ruleTitle } from "../ddl-log-operate/rule-title";
 /** Short names of the rules on ALTER TABLE that the model gives no name, having only their sentences. */
 const TITLES: Record<string, string> = {
   "alter-method": "変更の種類ごとの方式",
-  "varchar-length": "VARCHAR の長さの変更",
+  "varchar-length": "VARCHAR と VARBINARY の長さの変更",
   "instant-fallback": "ADD COLUMN / DROP COLUMN を INSTANT にしない場合",
   "instant-error": "ALGORITHM=INSTANT のエラー",
   "visible-column-limit": "カラムの数の上限",

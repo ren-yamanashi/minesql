@@ -33,8 +33,9 @@ export const newIndexVisibility: Answer = {
   lead: (
     <p>
       トランザクション T1 は、DDL より前に始まり、DDL の後にテーブル t を読む。分離レベルは REPEATABLE READ で、最初の
-      Consistent Read で作った Read View を最後まで使う。インデックスは、作った DDL のトランザクションの ID を持つ。T1
-      は DDL の前に t を使っておらず、DDL の間に t の行を変えたトランザクションも無い
+      Consistent Read で作った Read View を最後まで使う。インデックスは、作った DDL のトランザクションの ID
+      を持つ。走査で集めたエントリーを一時ファイルに書き終えるまでに、ほかのトランザクションがエントリーの挿入を行ログに書いていれば、そのうち最大の
+      ID も持つ。T1 は DDL の前に t を使っていない
     </p>
   ),
   ask: "T1 は、いつ Read View を作ったか",
@@ -52,7 +53,8 @@ export const newIndexVisibility: Answer = {
           label="Read View を DDL のコミットの後に作ったので、作ったばかりのインデックスを使える"
         />
       ),
-      effect: "トランザクションを始めた時点ではなく、Read View を作った時点で決まる",
+      effect:
+        "トランザクションを始めた時点ではなく、Read View を作った時点で決まる。DDL は、行を変えたトランザクションが終わるのを待ってコミットするので、行ログに挿入を書いたトランザクションの ID も見える",
       details: [{ rule: "index-states" }],
       simulation: "DDL のコミットの後に作った Read View で、作ったインデックスを読む",
     },
@@ -69,7 +71,8 @@ export const newIndexVisibility: Answer = {
           label="Read View を DDL のコミットの前に作ったので、作ったばかりのインデックスでは読めない"
         />
       ),
-      effect: "破損の印が無いので、返すのはテーブルの定義が変わったエラー",
+      effect:
+        "行ログに挿入を書いたトランザクションの ID が見えても、使えない。破損の印が無いので、返すのはテーブルの定義が変わったエラー",
       details: [{ rule: "unusable-index-error" }],
       simulation: "DDL のコミットの前に作った Read View で、作ったインデックスを読む",
     },

@@ -1,5 +1,5 @@
 import { type Example, examples } from "./examples";
-import { FILLS, MAX_FILL, MEMORIES, MIN_FILL, SIZES } from "./scale";
+import { FILLS, MAX_FILL, MEMORIES, memoryText, MIN_FILL, SIZES } from "./scale";
 import { type Kind, KINDS, resultOf, type Server, type Settings, startServer, threadsOf } from "./server";
 import { type Operation, operationText } from "./simulate/run";
 
@@ -87,7 +87,7 @@ function Chooser({ server, onReset }: Pick<Props, "server" | "onReset">) {
           >
             {MEMORIES.map((memory) => (
               <option key={memory} value={memory}>
-                エントリー {memory} 件分
+                {memoryText(memory)}
               </option>
             ))}
           </select>

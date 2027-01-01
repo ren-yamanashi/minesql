@@ -1,6 +1,7 @@
 import { visits } from "../../operate/simulate/trace";
 import type { Next, Page, Server } from "../server";
 import { finish, load } from "./load";
+import { memoryOf } from "./memory";
 import { merge, scan, scanInOrder } from "./sort";
 import { type Frame, Trace } from "./trace";
 
@@ -8,14 +9,20 @@ import { type Frame, Trace } from "./trace";
 export type Operation = { kind: "step" } | { kind: "stage" };
 
 function start(trace: Trace): string {
-  const isKept = trace.server.kind === "same order";
+  const { kind, settings } = trace.server;
+  const isKept = kind === "same order";
   trace.set({ next: "scan" });
   trace.show({
     path: visits("build-index", `is-order-kept:${isKept ? "yes" : "no"}`),
     note: isKept
       ? "主キーの定義を変えないので、走査した順のまま入れられる"
       : "走査した順は、作るインデックスの順と違うので、並べ替えてから入れる",
-    rules: [{ rule: "build-config" }, isKept ? { rule: "keep-scan-order" } : { rule: "build-threads" }],
+    rules: [
+      { rule: "build-config" },
+      isKept ? { rule: "keep-scan-order" } : { rule: "build-threads" },
+      { rule: "build-share" },
+      { rule: "build-io-buffer", part: memoryOf(kind, settings).bufferRow },
+    ],
     focus: { parts: ["settings"] },
   });
   return isKept ? "一時ファイルを使わずに構築する" : "一時ファイルで並べ替えて構築する";

@@ -1,7 +1,8 @@
 import { KIND_TEXTS } from "./controls";
 import { PagesView } from "./pages-view";
-import { INDEXES } from "./scale";
-import { type Entry, entryText, orderText, type Result, resultOf, type Server, shareOf, type Thread } from "./server";
+import { INDEXES, memoryText } from "./scale";
+import { type Entry, entryText, orderText, type Result, resultOf, type Server, type Thread } from "./server";
+import { type EntryMemory, entriesIn, KIB, memoryOf } from "./simulate/memory";
 import type { Judgement } from "./simulate/space";
 import type { Focus } from "./simulate/trace";
 import "../operate/tree-view.css";
@@ -12,7 +13,18 @@ type Props = { server: Server; focus: Focus };
 const classOf = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
 const isAt = (focus: Focus, part: NonNullable<Focus["parts"]>[number]): boolean => focus.parts?.includes(part) ?? false;
 
+const inKib = (bytes: number): string => memoryText(bytes / KIB);
+
+/** How the size of the memory of the entries comes from the share, by the row of the rule. */
+function sizeText({ share, buffer, size, row }: EntryMemory): string {
+  if (row === "otherwise") return `${inKib(share)} − ${inKib(buffer)} = ${inKib(size)}`;
+  return row === "cases.1"
+    ? `${inKib(size)} (割った値が、ページの大きさより小さいので、ページの大きさにする)`
+    : `${inKib(size)} (割った値が、入出力のバッファの 2 倍の ${inKib(buffer * 2)} より小さいので、引かない)`;
+}
+
 function SettingsView({ server: { settings, threads, kind }, focus }: Props) {
+  const memory = memoryOf(kind, settings);
   return (
     <section>
       <h3>設定</h3>
@@ -25,14 +37,22 @@ function SettingsView({ server: { settings, threads, kind }, focus }: Props) {
           <small>{kind === "same order" ? "順序を保つため、走査は 1 つ" : "構築のスレッドの既定は 4"}</small>
         </li>
         <li>
-          構築に使うメモリの大きさ: <strong>エントリー {settings.memory} 件分</strong> <small>既定は 1 MiB</small>
+          構築に使うメモリの大きさ: <strong>{memoryText(settings.memory)}</strong> <small>既定は 1 MiB</small>
         </li>
         <li>
-          エントリーを集めるメモリ 1 つの大きさ:{" "}
+          割った値:{" "}
           <strong>
-            {settings.memory} / (スレッド {threads.length} × インデックス {INDEXES}) = エントリー{" "}
-            {shareOf(kind, settings)} 件分
+            {memoryText(settings.memory)} / (スレッド {threads.length} × インデックス {INDEXES}) = {inKib(memory.share)}
           </strong>
+        </li>
+        <li>
+          一時ファイルへの入出力のバッファ: <strong>{inKib(memory.buffer)}</strong>
+        </li>
+        <li>
+          エントリーを集めるメモリ 1 つの大きさ: <strong>{sizeText(memory)}</strong>{" "}
+          <small>
+            {settings.size} バイトのエントリーが {entriesIn(kind, settings)} 件入る
+          </small>
         </li>
         <li>
           一時ファイルのディレクトリ: <strong>指定しない</strong> <small>サーバーの一時ディレクトリに置く</small>
@@ -68,7 +88,7 @@ function ThreadView({ thread, no, server: { kind, settings }, focus }: Props & {
         </p>
       </div>
       <div className={classOf(isAt(focus, "memory") && "is-focused")}>
-        <small>メモリ ({shareOf(kind, settings)} 件分)</small>
+        <small>メモリ ({entriesIn(kind, settings)} 件分)</small>
         <p className="ddl-build-entries">
           <Entries entries={memory} kind={kind} />
           {memory.length === 0 && <em>空</em>}

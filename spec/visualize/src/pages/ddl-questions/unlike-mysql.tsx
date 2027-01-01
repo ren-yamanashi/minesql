@@ -25,6 +25,24 @@ function dropPrimaryKey(): Difference {
   };
 }
 
+function largerRow(): Difference {
+  const rule = ruleOf("instant-fallback");
+  if (rule?.shape !== "ordered-trial") throw new Error("no ordered trial: instant-fallback");
+  const { when, then } = rule.cases[4];
+  return { item: `ADD COLUMN で、${when}とき`, mysql: inMySQLOf(rule, "cases.5"), minesql: String(then) };
+}
+
+function usableIndex(): Difference {
+  const rule = ruleOf("usable-index");
+  if (rule?.shape !== "decision-table") throw new Error("no decision table: usable-index");
+  return {
+    item: "作ったインデックスを、読み取りに使える条件",
+    mysql: inMySQLOf(rule, "conditions.4"),
+    minesql:
+      "インデックスを作ったトランザクションの ID が Read View から見えることを、常に求める。エントリーの挿入を行ログに書いたトランザクションがあれば、その最大の ID も見える必要がある",
+  };
+}
+
 // The type inferred from the JSON is that of another module's responsibilities
 const responsibilities = models[DDL].responsibilities as unknown as Record<
   string,
@@ -75,9 +93,34 @@ export const unlikeMysql: Answer = {
       id: "method",
       when: "ALTER TABLE の方式",
       then: "外部キーは常に COPY で足し、主キーを消すだけの変更はエラーにする",
-      figure: <Versus differences={[stated("ADD FOREIGN KEY の方式", "add-foreign-key"), dropPrimaryKey()]} />,
-      effect: "外部キーの検査を無効にする設定を持たないので、既存の行を必ず検査する。主キーは必須にする",
-      details: [{ rule: "add-foreign-key" }, { rule: "drop-primary-key" }],
+      figure: (
+        <Versus
+          differences={[
+            stated("ADD FOREIGN KEY の方式", "add-foreign-key"),
+            stated("外部キーのカラムと参照先のカラムの型が合う条件", "matching-types", { part: "statement" }),
+            dropPrimaryKey(),
+            largerRow(),
+          ]}
+        />
+      ),
+      effect:
+        "外部キーの検査を無効にする設定を持たないので、既存の行を必ず検査する。主キーは必須にする。INSTANT にする行の大きさの上限は、テーブルの作成と同じにする",
+      details: [
+        { rule: "add-foreign-key" },
+        { rule: "matching-types" },
+        { rule: "drop-primary-key" },
+        { rule: "instant-fallback", part: "cases.5" },
+      ],
+    },
+    {
+      id: "read",
+      when: "作ったインデックスの読み取り",
+      then: "DDL のコミットより前に作った Read View では使わない",
+      figure: <Versus differences={[usableIndex()]} />,
+      effect:
+        "MySQL では、Read View を作った後に、ほかのトランザクションが削除した行を、作ったインデックスで読めない場合がある",
+      details: [{ rule: "usable-index" }],
+      simulation: "走査の間の挿入のコミットの後に作った Read View で、作ったインデックスを読む",
     },
     {
       id: "log",

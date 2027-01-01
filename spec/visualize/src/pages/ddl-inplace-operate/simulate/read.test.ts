@@ -1,7 +1,8 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { type Server, startServer, type Statement } from "../server";
 import { framesOf, lastOf, rulesOf } from "../testing/frames";
-import { everyOperation } from "../testing/play";
+import { everyOperation, moves, play } from "../testing/play";
 import { visibilityOf } from "./read";
 import { after, canRun, type Operation, run, runAll } from "./run";
 
@@ -32,14 +33,32 @@ describe("visibilityOf", () => {
 
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
 describe("read", { timeout: 60_000 }, () => {
-  it("reads the table when the three conditions hold, and returns the error when one does not", () => {
-    return everyOperation(({ operation, frames, expected }) => {
+  it("reads the table when the four conditions hold, and returns the error when one does not", () => {
+    return everyOperation(({ operation, frames, now, expected: { seen } }) => {
       // GIVEN
       if (operation.kind !== "read table") return;
 
       // THEN
-      expect(rulesOf(frames).slice(-2)).toEqual(expected.canRead ? USABLE : UNUSABLE);
+      expect(now.reader?.usability).toMatchObject({ ...seen, isFinished: true, isIntact: true });
+      expect(rulesOf(frames).slice(-2)).toEqual(seen?.isVisible && seen.isRowLogIdVisible ? USABLE : UNUSABLE);
     });
+  });
+
+  it("cannot use what the DDL made with a Read View from before the commit of the DDL", () => {
+    return fc.assert(
+      fc.property(moves, (list) => {
+        let isEarly = false;
+        play(list, ({ operation, frames, before, now }) => {
+          // GIVEN
+          if (before.reader === undefined && now.reader !== undefined) isEarly = now.next !== "committed";
+          if (operation.kind !== "read table" || now.next !== "committed" || !isEarly) return;
+
+          // THEN
+          expect(rulesOf(frames).slice(-2)).toEqual(UNUSABLE);
+        });
+      }),
+      { numRuns: 2000 },
+    );
   });
 
   it("opens the Read View with the transactions that are open, that of the DDL among them", () => {
@@ -79,6 +98,7 @@ describe("read", { timeout: 60_000 }, () => {
   it.each<[string, string[]]>([
     ["DDL のコミットの前に作った Read View で、作ったインデックスを読む", UNUSABLE],
     ["DDL のコミットの後に作った Read View で、作ったインデックスを読む", USABLE],
+    ["走査の間の挿入のコミットの後に作った Read View で、作ったインデックスを読む", UNUSABLE],
     ["作り直したテーブルを、古い Read View で読む", UNUSABLE],
   ])("shows the judgement of the example %s", (title, expected) => {
     // WHEN
@@ -124,16 +144,62 @@ describe("read", { timeout: 60_000 }, () => {
     }
   });
 
-  it("judges the index by the ID of an insertion that the row log had before the scan ended", () => {
+  it("sees the insertion of the row log but not the DDL, and says that MySQL would use the index", () => {
+    // WHEN
+    const frames = framesOf("走査の間の挿入のコミットの後に作った Read View で、作ったインデックスを読む");
+
+    // THEN
+    const { reader, index } = lastOf(frames);
+    expect(reader?.usability).toMatchObject({ trxId: 101, rowLogId: 102, isVisible: false, isRowLogIdVisible: true });
+    expect(index?.entries).not.toContainEqual({ value: 35, key: 30 });
+    expect(frames.at(-2)?.note).toContain("MySQL は、行ログの最大の ID だけで判定する");
+  });
+
+  // MySQL judges by the ID of the DDL too when that of the row log is smaller. No operation leads to a smaller one
+  it.each<[number, boolean]>([
+    [102, true],
+    [100, false],
+  ])("says that MySQL would use the index when the row log has the ID %i: %s", (rowLogId, expected) => {
+    // GIVEN a Read View that sees every ID but that of the DDL
+    const committed = after(startServer(), times(7));
+    const server: Server = {
+      ...committed,
+      index: committed.index && { ...committed.index, rowLogId },
+      reader: { view: { lowLimit: 103, upLimit: 101, open: [101] } },
+    };
+
+    // WHEN
+    const frames = run(server, readTable);
+
+    // THEN
+    expect(frames.at(-1)?.server.reader?.usability).toMatchObject({ isVisible: false, isRowLogIdVisible: true });
+    expect(rulesOf(frames)).toEqual(UNUSABLE);
+    expect(frames[0].note?.includes("MySQL は、行ログの最大の ID だけで判定する")).toBe(expected);
+  });
+
+  it("keeps on the index the ID of an insertion that the row log had before the scan ended", () => {
     // GIVEN
     const insert: Operation = { by: "T1", kind: "insert", key: 50, value: 18 };
     const remove: Operation = { by: "T1", kind: "delete", key: 10 };
-    const idAfter = (operations: Operation[]) => after(startServer(), operations).index?.trxId;
+    const indexAfter = (operations: Operation[]) => after(startServer(), operations).index;
 
     // THEN
-    expect(idAfter([advance, insert, advance])).toBe(102);
-    expect(idAfter([advance, advance, insert])).toBe(101);
-    expect(idAfter([advance, remove, advance])).toBe(101);
+    expect(indexAfter([advance, insert, advance])).toMatchObject({ trxId: 101, rowLogId: 102 });
+    expect(indexAfter([advance, advance, insert])).toMatchObject({ trxId: 101 });
+    expect(indexAfter([advance, advance, insert])?.rowLogId).toBeUndefined();
+    expect(indexAfter([advance, remove, advance])?.rowLogId).toBeUndefined();
+  });
+
+  it("keeps on the index the largest of the IDs of the insertions that the row log had", () => {
+    // GIVEN
+    const first: Operation = { by: "T1", kind: "insert", key: 50, value: 18 };
+    const second: Operation = { by: "T2", kind: "insert", key: 60, value: 19 };
+
+    // WHEN
+    const { index } = after(startServer(), [advance, first, second, advance]);
+
+    // THEN
+    expect(index).toMatchObject({ trxId: 101, rowLogId: 103 });
   });
 
   it.each<[string, Server, Operation]>([
@@ -158,13 +224,13 @@ describe("read", { timeout: 60_000 }, () => {
     expect(rulesOf(frames)).toEqual([...UNUSABLE, "", "", ...USABLE]);
   });
 
-  it("shows the condition on the ID in the scan when it raises the ID, and only then", () => {
+  it("shows the condition on the ID in the scan when the index keeps that of the row log, and only then", () => {
     return everyOperation(({ operation, before, now, frames }) => {
       // GIVEN
       if (operation.kind !== "advance" || before.next !== "scan" || now.next !== "sort") return;
 
       // THEN
-      expect(rulesOf(frames).includes("usable-index")).toBe(now.index?.trxId !== before.index?.trxId);
+      expect(rulesOf(frames).includes("usable-index")).toBe(now.index?.rowLogId !== undefined);
     });
   });
 

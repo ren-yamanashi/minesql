@@ -45,18 +45,19 @@ const scannedOf = (trace: Trace): LoggedRow[] =>
 const VIEW_NOTE = "準備の段の Read View で読むので、その後の変更は入らない。変更は、行ログの適用で入る";
 
 /**
- * Raises the ID by which a read judges the index to the largest of the transactions that have written an insertion to
- * the row log, and says so. The new table of a rebuild keeps the ID of the DDL.
+ * Keeps on the index the largest ID of the transactions that have written an insertion to the row log, and says so. The
+ * new table of a rebuild has the ID of the DDL alone.
  */
-function raiseId(trace: Trace): Pick<FrameInput, "note" | "rules"> {
+function keepRowLogId(trace: Trace): Pick<FrameInput, "note" | "rules"> {
   const { index, rowLog } = trace.server;
   if (index === undefined || rowLog === undefined) return {};
   const records = [...rowLog.blocks.flat(), ...rowLog.memory].filter(isOfIndex);
-  const trxId = Math.max(index.trxId, ...records.map(({ by = 0 }) => by));
-  if (trxId === index.trxId) return {};
-  trace.setIndex({ trxId });
+  const ids = records.flatMap(({ by }) => by ?? []);
+  if (ids.length === 0) return {};
+  const rowLogId = Math.max(...ids);
+  trace.setIndex({ rowLogId });
   return {
-    note: `挿入を行ログに書いたトランザクションの ID ${trxId} の方が大きいので、読み取りに使えるかはこの ID で判定する`,
+    note: `挿入を行ログに書いたトランザクションの最大の ID ${rowLogId} を、インデックスに控える。読み取りにインデックスを使うには、作ったトランザクションの ID ${index.trxId} に加えて、この ID も Read View から見える必要がある`,
     rules: [{ rule: "usable-index" }],
   };
 }
@@ -68,7 +69,7 @@ export function scan(trace: Trace): string {
   if (trace.rowLog.hasError) return failRebuild(trace, path, "走査の途中");
   const entries = scannedOf(trace);
   trace.set({ buildFile: { entries, isSorted: false }, next: "sort" });
-  const { note, rules } = raiseId(trace);
+  const { note, rules } = keepRowLogId(trace);
   const first = isOfTable ? `クラスタ化インデックスのエントリーなので、行の全体を集める。${VIEW_NOTE}` : VIEW_NOTE;
   trace.show({
     path,

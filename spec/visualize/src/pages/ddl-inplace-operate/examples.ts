@@ -129,6 +129,19 @@ export const examples: readonly Example[] = [
     operations: [advance, { kind: "read table" }],
   },
   {
+    title: "走査の間の挿入のコミットの後に作った Read View で、作ったインデックスを読む",
+    server: after(startServer(), [advance]),
+    operations: [
+      insert("T1", 50, 18),
+      commit("T1"),
+      { kind: "open view" },
+      remove("T2", 30),
+      commit("T2"),
+      ...times(7),
+      { kind: "read table" },
+    ],
+  },
+  {
     title: "作り直したテーブルを、古い Read View で読む",
     server: after(startServer("add column"), times(4)),
     operations: [{ kind: "open view" }, advance, { kind: "read table" }],

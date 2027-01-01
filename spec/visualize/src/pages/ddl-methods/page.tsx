@@ -4,9 +4,13 @@ import "../questions/questions.css";
 import { RuleText } from "../questions/rule-text";
 import { ChangeDetails } from "./change-details";
 import { changes } from "./changes";
+import { LockTable } from "./lock-table";
 import { meta } from "./meta";
 import { MethodTable } from "./method-table";
 import "./methods.css";
+
+/** What the table of LOCK does not say alone. */
+const LOCK_RULES = ["lock-clause", "allowed-operations", "lock-error", "lock-with-instant", "inplace-without-writes"];
 
 /** The way of each change of an ALTER TABLE as one table, with the chosen change in detail beside it. */
 export default function DdlMethodsPage() {
@@ -25,6 +29,16 @@ export default function DdlMethodsPage() {
           <h2>1 つの ALTER TABLE に変更が複数ある場合</h2>
           <RuleText id="instant-whole-statement" rules={places.rules} />
           <RuleText id="whole-statement-method" rules={places.rules} />
+          <h2>他のトランザクションに許す操作</h2>
+          <p>
+            ALTER TABLE の間に、他のトランザクションがテーブルを読み書きできるかは、方式で決まり、LOCK
+            で狭められる。指定が及ぶのは、COPY が行をコピーする間、INPLACE の本体の段の間、INSTANT
+            が定義を書き換えるまでの間
+          </p>
+          <LockTable />
+          {LOCK_RULES.map((id) => (
+            <RuleText key={id} id={id} rules={places.rules} />
+          ))}
         </div>
         <ChangeDetails change={chosen} />
       </div>

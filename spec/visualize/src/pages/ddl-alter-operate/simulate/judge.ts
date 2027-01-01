@@ -30,7 +30,7 @@ function judgeType(from: Type, to: Type): Judgment {
       note: `${sizes}長さを表すバイト数が 1 から 2 に変わるので、COPY でしかできない`,
       rules: [ruleRef("varchar-length", "rows.2")],
     };
-  const extended = byRow(7, "in-place", `${sizes}長さを表すバイト数は変わらないので、定義の書き換えで済む`);
+  const extended = byRow(8, "in-place", `${sizes}長さを表すバイト数は変わらないので、定義の書き換えで済む`);
   return { ...extended, rules: [...extended.rules, ruleRef("varchar-length", "rows.3")] };
 }
 
@@ -68,11 +68,11 @@ function judgeChange(table: Table, change: Change, changes: readonly Change[]): 
     case "modify column":
       return judgeType(columnOf(table, change.column).type, change.type);
     case "add foreign key": {
-      const checked = byRow(8, "copy", "既存の行の値が参照先にあるかを検査するので、COPY でしかできない");
+      const checked = byRow(10, "copy", "既存の行の値が参照先にあるかを検査するので、COPY でしかできない");
       return { ...checked, rules: [...checked.rules, ruleRef("add-foreign-key")] };
     }
     case "drop foreign key":
-      return byRow(9, "in-place");
+      return byRow(11, "in-place");
   }
 }
 

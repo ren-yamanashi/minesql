@@ -1,5 +1,7 @@
 import type { Difference } from "../buffer-questions/tables";
 import { places } from "../ddl-questions/places";
+import { modifyColumn } from "./modify-column";
+import { LARGER_ROW, MATCHING_TYPES, NO_PROMOTION, NOT_HAD } from "./unlike-mysql";
 
 const { ruleOf } = places.rules;
 
@@ -46,9 +48,6 @@ export const rowsOf: Readonly<Record<Way, string>> = {
   copy: "すべての行を中間テーブルにコピーする",
 };
 
-const NO_PROMOTION = "主キーを必須にするので、UNIQUE キーは主キーに昇格しない";
-const NOT_HAD = "この変更を持たない";
-
 export const changes: readonly Change[] = [
   {
     id: "column",
@@ -58,7 +57,9 @@ export const changes: readonly Change[] = [
       "ADD COLUMN と DROP COLUMN は、テーブルが空のときや、カラムの数などの上限に当たるときは、INPLACE でテーブルを作り直す",
       "作り直した後のテーブルでも、行の最大の大きさが上限を超えるときは、エラーにする",
       "INSTANT で消したカラムを除いても、カラムの数が上限の 1017 を超えるときは、どの方式でもエラーにする",
+      "ADD COLUMN で AUTO_INCREMENT のカラムを足すときは、INPLACE でテーブルを作り直す",
       "RENAME COLUMN は、他のテーブルの外部キーがそのカラムを参照していれば、INPLACE で行う",
+      "DROP COLUMN は、外部キーのカラムか、外部キーが参照するカラムを消すなら、エラーにする",
     ],
     exceptionRules: [
       {
@@ -72,9 +73,21 @@ export const changes: readonly Change[] = [
       },
       { rule: "visible-column-limit" },
       { rule: "instant-error" },
+      { rule: "add-auto-increment" },
       { rule: "rename-referenced-column" },
+      { rule: "drop-foreign-key-column" },
     ],
     rules: [{ rule: "instant-definition" }, { rule: "bump-row-version" }],
+    mysql: {
+      short: LARGER_ROW,
+      differences: [
+        {
+          item: "INSTANT にする、行の最大の大きさの上限",
+          mysql: LARGER_ROW,
+          minesql: "テーブルの作成と同じ上限にし、超えうるときは INSTANT にしない",
+        },
+      ],
+    },
   },
   {
     id: "add-index",
@@ -100,8 +113,8 @@ export const changes: readonly Change[] = [
     row: "`DROP INDEX`",
     way: "in-place",
     freed: "消すインデックスの B+Tree を解放する",
-    exceptions: [],
-    exceptionRules: [],
+    exceptions: ["AUTO_INCREMENT のカラムをキーの先頭に持つインデックスがなくなるときは、エラーにする"],
+    exceptionRules: [{ rule: "auto-increment-key" }],
     rules: [],
     mysql: {
       short: "主キーに昇格した UNIQUE キーを消すだけなら、COPY で行う",
@@ -136,46 +149,14 @@ export const changes: readonly Change[] = [
       ],
     },
   },
-  {
-    id: "type",
-    row: "`MODIFY COLUMN` による型の変更",
-    way: "copy",
-    made: "中間テーブル",
-    exceptions: [
-      "VARCHAR の最大のバイト数を伸ばすだけの変更は、INPLACE で行うことがある",
-      "COPY で行うとき、外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
-    ],
-    exceptionRules: [{ rule: "varchar-length" }, { rule: "copy-foreign-key-column" }],
-    rules: [],
-  },
-  {
-    id: "varchar",
-    row: "`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更",
-    way: "in-place",
-    exceptions: [
-      "最大のバイト数が 255 バイト以下から 256 バイト以上に変わるときは、COPY で行う",
-      "COPY で行うとき、外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
-    ],
-    exceptionRules: [
-      {
-        rule: "varchar-length",
-        notes: [
-          "INPLACE にしないときは、型の変更と同じく COPY で行う",
-          "256 バイト以上に変わるときに INPLACE にしないのは、長さを表すバイト数が変わるため",
-          "変更前から 256 バイト以上なら、伸ばすだけの変更は INPLACE で行う",
-        ],
-      },
-      { rule: "copy-foreign-key-column" },
-    ],
-    rules: [],
-  },
+  ...modifyColumn,
   {
     id: "add-foreign-key",
     row: "`ADD FOREIGN KEY`",
     way: "copy",
     made: "中間テーブル",
-    exceptions: [],
-    exceptionRules: [],
+    exceptions: ["外部キーのカラムと参照先のカラムの型が合わなければ、エラーにする"],
+    exceptionRules: [{ rule: "foreign-key-types" }, { rule: "define-foreign-key-types" }, { rule: "matching-types" }],
     rules: [{ rule: "add-foreign-key", notes: ["理由: MineSQL は、外部キーの検査を無効にする設定を持たないため"] }],
     mysql: {
       short: "外部キーの検査を無効にしたときだけ、INPLACE にできる",
@@ -185,6 +166,7 @@ export const changes: readonly Change[] = [
           mysql: "無効にしたときだけ、INPLACE にできる",
           minesql: "設定を持たないので、常に COPY で行う",
         },
+        MATCHING_TYPES,
       ],
     },
   },
@@ -195,6 +177,35 @@ export const changes: readonly Change[] = [
     exceptions: [],
     exceptionRules: [],
     rules: [],
+  },
+  {
+    id: "auto-increment",
+    row: "`AUTO_INCREMENT` のカラムを足す `ADD COLUMN`",
+    way: "rebuild",
+    made: "新しいテーブル",
+    exceptions: [
+      "変更後のテーブルで、AUTO_INCREMENT のカラムが 2 つ以上になるか、それをキーの先頭に持つインデックスがなければ、エラーにする",
+      "カラムの型の最大値を振った後に、値を振る行が残っていれば、エラーにする",
+    ],
+    exceptionRules: [
+      {
+        rule: "auto-increment-key",
+        notes: [
+          "例: 前の AUTO_INCREMENT のカラムを同じ ALTER TABLE で消せば、別のカラムとそのインデックスを足しても、エラーにしない",
+        ],
+      },
+      { rule: "auto-increment-with-instant" },
+    ],
+    rules: [
+      { rule: "add-auto-increment" },
+      {
+        rule: "inplace-auto-increment",
+        notes: ["採番の式は、挿入の採番で次のカウンタを計算する式。開始値と増分は、サーバーの設定"],
+      },
+      { rule: "copy-auto-increment" },
+      { rule: "counter-after-alter" },
+      { rule: "allowed-operations", part: "cases.2" },
+    ],
   },
   {
     id: "nullability",

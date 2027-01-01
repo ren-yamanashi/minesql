@@ -41,23 +41,33 @@ function openView(trace: Trace, text: string): ReadView {
 }
 
 /** The index that the read takes: that on c when there is one, and else the clustered index. */
-function indexOf({ next, index, createdBy }: Server): Omit<Usability, "isVisible"> {
+function indexOf({ next, index, createdBy }: Server): Omit<Usability, "isVisible" | "isRowLogIdVisible"> {
   // A failed index is in no definition, so that the read does not choose it
   if (next !== "committed" || index === undefined)
     return { index: "主キー", trxId: createdBy, isFinished: true, isIntact: true };
-  const { trxId, state, isCorrupted } = index;
-  return { index: "c のインデックス", trxId, isFinished: state === "完了", isIntact: !isCorrupted };
+  const { trxId, rowLogId, state, isCorrupted } = index;
+  return { index: "c のインデックス", trxId, rowLogId, isFinished: state === "完了", isIntact: !isCorrupted };
 }
+
+const IN_MYSQL =
+  "MySQL は、行ログの最大の ID だけで判定するので、この読み取りにインデックスを使う。R が Read View を作った後の削除を、行ログから適用していれば、R は、削除された行をインデックスで読めない";
 
 function readTable(trace: Trace): string {
   const view = trace.server.reader?.view ?? openView(trace, "R の最初の読み取りなので、Read View を作る");
-  const { index, trxId, isFinished, isIntact } = indexOf(trace.server);
+  const found = indexOf(trace.server);
+  const { index, trxId, rowLogId, isFinished, isIntact } = found;
   const { isVisible, why } = visibilityOf(view, trxId);
-  const isUsable = isFinished && isIntact && isVisible;
-  trace.set({ reader: { view, usability: { index, trxId, isFinished, isIntact, isVisible } } });
+  const logged = rowLogId === undefined ? undefined : visibilityOf(view, rowLogId);
+  const isRowLogIdVisible = logged?.isVisible ?? true;
+  const isUsable = isFinished && isIntact && isVisible && isRowLogIdVisible;
+  trace.set({ reader: { view, usability: { ...found, isVisible, isRowLogIdVisible } } });
+  const notes = [`作ったトランザクションの ID ${trxId} は、${why}`];
+  if (logged !== undefined) notes.push(`行ログの最大の ID ${rowLogId} は、${logged.why}`);
+  // With a smaller ID in the row log, MySQL judges by the ID of the DDL as MineSQL does
+  if (!isVisible && logged?.isVisible && rowLogId !== undefined && rowLogId > trxId) notes.push(IN_MYSQL);
   trace.show({
     text: `${index}を使えるかを判定する`,
-    note: `判定に使う ID ${trxId} は、${why}`,
+    note: notes.join("。"),
     rules: [{ rule: "usable-index", part: `rows.${isUsable ? 1 : 2}` }],
     focus: { parts: ["reader"] },
   });

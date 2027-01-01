@@ -69,6 +69,7 @@ const SCENES: Record<string, string> = {
   "a DML after the mark": "written after the mark",
   "a read that uses the index": "usable-index/rows.1",
   "a read that cannot use the index": "unusable-index-error/rows.2",
+  "a read that sees the row log but not the DDL": "sees only the row log",
 };
 
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
@@ -105,6 +106,8 @@ describe("run", { timeout: 60_000 }, () => {
           passed.add("moved back during a rebuild");
         const isMarked = before.next === "commit" && before.index?.isCorrupted === true;
         if (isMarked && operation.kind === "update") passed.add("written after the mark");
+        const { rowLogId, isVisible, isRowLogIdVisible } = now.reader?.usability ?? {};
+        if (rowLogId !== undefined && !isVisible && isRowLogIdVisible) passed.add("sees only the row log");
       });
     }
 

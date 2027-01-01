@@ -38,7 +38,7 @@ responsibilities: {
 		of:    "ddl"
 		does:  true
 		name:  "INPLACE"
-		text:  "元のテーブルの中でインデックスを作るか、テーブルを作り直す"
+		text:  "元のテーブルの中で、定義だけを書き換えるか、インデックスを作るか、テーブルを作り直す"
 		notes: ["その間に他のトランザクションが行った変更を行ログに記録し、最後に適用する"]
 		links: [
 			{to: "flows.inplace"},
@@ -122,14 +122,14 @@ rationales: {
 			{to: "rules.write-by-operation", from: "notes.1"},
 			{to: "elements.ddl.transaction"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [443, 444]}
+		source: {section: "MySQL の設計の要点", lines: [517, 518]}
 	}
 	"instant-without-rewrite": {
 		of:      "ddl"
 		claim:   "INSTANT は行を書き換えない"
 		reasons: [{kind: "consequence", text: "テーブルの大きさによらず、定義の変更だけで終わる"}]
 		links:   [{to: "rules.instant-definition"}]
-		source:  {section: "MySQL の設計の要点", lines: [445]}
+		source:  {section: "MySQL の設計の要点", lines: [519]}
 	}
 	"row-log-keeps-dml": {
 		of:      "ddl.rowLog"
@@ -140,7 +140,7 @@ rationales: {
 			{to: "rules.row-log-of-rebuild"},
 			{to: "rules.apply-row-log"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [446]}
+		source: {section: "MySQL の設計の要点", lines: [520]}
 	}
 	"sort-then-load": {
 		of:       "ddl"
@@ -151,7 +151,7 @@ rationales: {
 			{to: "flows.build-index"},
 			{to: "rules.bulk-load-no-redo", from: "notes.1"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [447, 448]}
+		source: {section: "MySQL の設計の要点", lines: [521, 522]}
 	}
 	"same-as-innodb": {
 		of:    "ddl"
@@ -168,7 +168,7 @@ rationales: {
 			{to: "responsibilities.no-special-ddl", from: "notes.2"},
 			{to: "rules.record-kinds", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [452, 453, 454]}
+		source:           {section: "MineSQL の設計の要点", lines: [526, 527, 528]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

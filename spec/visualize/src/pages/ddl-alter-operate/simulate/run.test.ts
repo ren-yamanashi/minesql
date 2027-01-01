@@ -51,7 +51,7 @@ const addColumn: Change = { kind: "add column", column: "b", type: { kind: "INT"
 const dropColumn: Change = { kind: "drop column", column: "c" };
 
 const SCENES = [
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((row) => `alter-method/rows.${row}`),
+  ...[1, 2, 3, 4, 5, 6, 8, 10, 11].map((row) => `alter-method/rows.${row}`),
   ...[1, 2, 3].map((row) => `varchar-length/rows.${row}`),
   ...[1, 2, 3, 4, 5].map((one) => `instant-fallback/cases.${one}`),
   ...[1, 2, 3].map((row) => `method-by-algorithm/rows.${row}`),
@@ -422,7 +422,7 @@ describe("run", { timeout: 60_000 }, () => {
     const frames = run(startServer(), alter(addColumn, { kind: "add foreign key", name: "f1", column: "a" }));
 
     // THEN
-    expect(rulesOf(frames).filter((shown) => shown === "copy-insert alter-method/rows.8")).toHaveLength(3);
+    expect(rulesOf(frames).filter((shown) => shown === "copy-insert alter-method/rows.10")).toHaveLength(3);
   });
 
   it("keeps the foreign key that a table has when another one is added", () => {
@@ -786,9 +786,9 @@ describe("run", { timeout: 60_000 }, () => {
       ["DROP INDEX", ["alter-method/rows.3", inPlace, "inplace-phases", "inplace-ddl-log/rows.1", committed, replayed]],
       [
         "VARCHAR(10) を VARCHAR(20) に伸ばす",
-        ["alter-method/rows.7 varchar-length/rows.3", inPlace, "inplace-phases", "", committed],
+        ["alter-method/rows.8 varchar-length/rows.3", inPlace, "inplace-phases", "", committed],
       ],
-      ["DROP FOREIGN KEY", ["alter-method/rows.9", inPlace, "inplace-phases", "", committed]],
+      ["DROP FOREIGN KEY", ["alter-method/rows.11", inPlace, "inplace-phases", "", committed]],
       [
         "他のテーブルの外部キーが参照するカラムの RENAME COLUMN",
         [column, "rename-referenced-column", "inplace-phases", "", committed],
@@ -822,7 +822,7 @@ describe("run", { timeout: 60_000 }, () => {
       ["VARCHAR(20) を VARCHAR(10) に縮める", ["varchar-length/rows.1", mixedCopy, ...copied(...three("copy-insert"))]],
       [
         "ADD FOREIGN KEY",
-        ["alter-method/rows.8 add-foreign-key", mixedCopy, ...copied(...three("copy-insert alter-method/rows.8"))],
+        ["alter-method/rows.10 add-foreign-key", mixedCopy, ...copied(...three("copy-insert alter-method/rows.10"))],
       ],
       ["ADD COLUMN に ALGORITHM=COPY を指定", ["method-by-algorithm/rows.3", ...copied(...three("copy-insert"))]],
       ["行バージョンが上限のテーブルに、ALGORITHM=INSTANT を指定", [column, "instant-error"]],
@@ -838,12 +838,12 @@ describe("run", { timeout: 60_000 }, () => {
       [
         "参照先に無い値がある ADD FOREIGN KEY",
         [
-          "alter-method/rows.8 add-foreign-key",
+          "alter-method/rows.10 add-foreign-key",
           mixedCopy,
           "rebuilt-row-version",
           "set-copy-mark",
-          "copy-insert alter-method/rows.8",
-          "alter-method/rows.8",
+          "copy-insert alter-method/rows.10",
+          "alter-method/rows.10",
           "create-rollback",
         ],
       ],

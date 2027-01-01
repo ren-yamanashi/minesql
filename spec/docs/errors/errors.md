@@ -149,53 +149,93 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
 
 ### 定義の操作
 
-| 場面                                                                                           | エラー名                | 番号 | SQLSTATE | メッセージの書式                                        |
-| ---------------------------------------------------------------------------------------------- | ----------------------- | ---- | -------- | ------------------------------------------------------- |
-| `CREATE TABLE` のテーブルが既にある                                                            | `ER_TABLE_EXISTS_ERROR` | 1050 | `42S01`  | `Table '%-.192s' already exists`                        |
-| `CREATE TABLE` か `ALTER TABLE` の後のカラムの数 (INSTANT で消したカラムを除く) が上限を超える | `ER_TOO_MANY_FIELDS`    | 1117 | `HY000`  | `Too many columns`                                      |
-| 主キーを 2 つ以上定義した (主キーを消さない `ADD PRIMARY KEY` を含む)                          | `ER_MULTIPLE_PRI_KEY`   | 1068 | `42000`  | `Multiple primary key defined`                          |
-| `CREATE SCHEMA` のスキーマが既にある                                                           | `ER_DB_CREATE_EXISTS`   | 1007 | `HY000`  | `Can't create database '%-.192s'; database exists`      |
-| `DROP SCHEMA` のスキーマが存在しない                                                           | `ER_DB_DROP_EXISTS`     | 1008 | `HY000`  | `Can't drop database '%-.192s'; database doesn't exist` |
+| 場面                                                                                                                                                        | エラー名                         | 番号 | SQLSTATE | メッセージの書式                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CREATE TABLE` のテーブルが既にある                                                                                                                         | `ER_TABLE_EXISTS_ERROR`          | 1050 | `42S01`  | `Table '%-.192s' already exists`                                                                                                                                                                   |
+| `CREATE TABLE` か `ALTER TABLE` の後のカラムの数 (INSTANT で消したカラムを除く) が上限を超える                                                              | `ER_TOO_MANY_FIELDS`             | 1117 | `HY000`  | `Too many columns`                                                                                                                                                                                 |
+| `CREATE TABLE` か、テーブルを作り直す `ALTER TABLE` の後の、行の最大の大きさが上限を超える                                                                  | `ER_TOO_BIG_ROWSIZE`             | 1118 | `42000`  | `Row size too large. The maximum row size for the used table type, not counting BLOBs, is %ld. This includes storage overhead, check the manual. You have to change some columns to TEXT or BLOBs` |
+| 主キーを 2 つ以上定義した (主キーを消さない `ADD PRIMARY KEY` を含む)                                                                                       | `ER_MULTIPLE_PRI_KEY`            | 1068 | `42000`  | `Multiple primary key defined`                                                                                                                                                                     |
+| `CREATE TABLE` か `ALTER TABLE` の後のテーブルに、`AUTO_INCREMENT` のカラムが 2 つ以上あるか、`AUTO_INCREMENT` のカラムをキーの先頭に持つインデックスがない | `ER_WRONG_AUTO_KEY`              | 1075 | `42000`  | `Incorrect table definition; there can be only one auto column and it must be defined as a key`                                                                                                    |
+| 主キーのない `CREATE TABLE`、主キーを消すだけの `ALTER TABLE` (MineSQL 特有)                                                                                | `ER_REQUIRES_PRIMARY_KEY`        | 1173 | `42000`  | `This table type requires a primary key`                                                                                                                                                           |
+| 外部キーのカラムと、参照先のカラムの型が合わない                                                                                                            | `ER_FK_INCOMPATIBLE_COLUMNS`     | 3780 | `HY000`  | `Referencing column '%s' and referenced column '%s' in foreign key constraint '%s' are incompatible.`                                                                                              |
+| 外部キーのカラムを消す `DROP COLUMN`                                                                                                                        | `ER_FK_COLUMN_CANNOT_DROP`       | 1828 | `HY000`  | `Cannot drop column '%-.192s': needed in a foreign key constraint '%-.192s'`                                                                                                                       |
+| 外部キーが参照するカラムを消す `DROP COLUMN`                                                                                                                | `ER_FK_COLUMN_CANNOT_DROP_CHILD` | 1829 | `HY000`  | `Cannot drop column '%-.192s': needed in a foreign key constraint '%-.192s' of table '%-.192s'`                                                                                                    |
+| `CREATE SCHEMA` のスキーマが既にある                                                                                                                        | `ER_DB_CREATE_EXISTS`            | 1007 | `HY000`  | `Can't create database '%-.192s'; database exists`                                                                                                                                                 |
+| `DROP SCHEMA` のスキーマが存在しない                                                                                                                        | `ER_DB_DROP_EXISTS`              | 1008 | `HY000`  | `Can't drop database '%-.192s'; database doesn't exist`                                                                                                                                            |
 
 - 1117 は、`ALTER TABLE` に `ALGORITHM=INPLACE` か `ALGORITHM=INSTANT` を指定していれば、1846 になる
-- 1068 は、`ALTER TABLE` では方式の指定によらず返す
+- 1118 の `%ld` には 8126 が入る
+- 1068、1075、1173、3780、1828、1829 は、`ALTER TABLE` では方式の指定によらず返す
+- 3780 は、次のステートメントで返す
+  - 外部キーを定義する `CREATE TABLE` と `ADD FOREIGN KEY`
+  - 外部キーのカラムか参照先のカラムの型を、合わない型に変える `MODIFY COLUMN`
+  - `%s` には順に、外部キーのカラムの名前、参照先のカラムの名前、外部キーの名前が入る
+  - 例: `Referencing column 'pv' and referenced column 'v' in foreign key constraint 'fk2' are incompatible.`
+- 1828 と 1829 は、同じ `ALTER TABLE` の `DROP FOREIGN KEY` で消す外部キーのカラムには返さない
+  - `%-.192s` には順に、カラムの名前、外部キーの名前が入る
+  - 1829 の最後の `%-.192s` には、外部キーを持つテーブルの名前が入る
+  - 例: `Cannot drop column 'v': needed in a foreign key constraint 'fk2' of table 'c'`
 
 ### `ALTER TABLE` の方式
 
-| 場面                                                                   | エラー名                                            | 番号 | SQLSTATE | メッセージの書式                                                                                                                                                                          |
-| ---------------------------------------------------------------------- | --------------------------------------------------- | ---- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 指定した方式でできない変更で、理由を示さない                           | `ER_ALTER_OPERATION_NOT_SUPPORTED`                  | 1845 | `0A000`  | `%s is not supported for this operation. Try %s.`                                                                                                                                         |
-| 指定した方式でできない変更で、理由を示す                               | `ER_ALTER_OPERATION_NOT_SUPPORTED_REASON`           | 1846 | `0A000`  | `%s is not supported. Reason: %s. Try %s.`                                                                                                                                                |
-| INSTANT の指定で、INSTANT で消したカラムを含むカラムの数が上限を超える | `ER_INNODB_INSTANT_ADD_NOT_SUPPORTED_MAX_FIELDS`    | 4158 | `HY000`  | `Column can't be added to '%s' with ALGORITHM=INSTANT anymore. Please try ALGORITHM=INPLACE/COPY.`                                                                                        |
-| INSTANT の指定で、行バージョンが上限に達している                       | `ER_INNODB_MAX_ROW_VERSION`                         | 4092 | `HY000`  | `Maximum row versions reached for table %s. No more columns can be added or dropped instantly. Please use COPY/INPLACE.`                                                                  |
-| INSTANT の指定で、行の最大の大きさが上限を超えうる                     | `ER_INNODB_INSTANT_ADD_DROP_NOT_SUPPORTED_MAX_SIZE` | 4157 | `HY000`  | `Column can't be added or dropped with ALGORITHM=INSTANT as either max possible row size already crosses max permissible row size or may cross it after add. Try ALGORITHM=INPLACE/COPY.` |
-| 行ログの一時ファイルの大きさが上限に達した                             | `ER_INNODB_ONLINE_LOG_TOO_BIG`                      | 1799 | `HY000`  | `Creating index '%-.192s' required more than 'innodb_online_alter_log_max_size' bytes of modification log. Please try again.`                                                             |
-| 作り終えたインデックスで、DDL のコミットまでの間に一意のキーが重なった | `ER_DUP_UNKNOWN_IN_INDEX`                           | 1859 | `23000`  | `Duplicate entry for key '%-.192s'`                                                                                                                                                       |
+| 場面                                                                                                                | エラー名                                            | 番号 | SQLSTATE | メッセージの書式                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 指定した方式でできない変更で、理由を示さない                                                                        | `ER_ALTER_OPERATION_NOT_SUPPORTED`                  | 1845 | `0A000`  | `%s is not supported for this operation. Try %s.`                                                                                                                                         |
+| 指定した方式でできない変更で、理由を示す                                                                            | `ER_ALTER_OPERATION_NOT_SUPPORTED_REASON`           | 1846 | `0A000`  | `%s is not supported. Reason: %s. Try %s.`                                                                                                                                                |
+| `ALGORITHM=INSTANT` と、`DEFAULT` を除く `LOCK` の値を一緒に指定した                                                | `ER_WRONG_USAGE`                                    | 1221 | `HY000`  | `Incorrect usage of %s and %s`                                                                                                                                                            |
+| INSTANT の指定で、INSTANT で消したカラムを含むカラムの数が上限を超える                                              | `ER_INNODB_INSTANT_ADD_NOT_SUPPORTED_MAX_FIELDS`    | 4158 | `HY000`  | `Column can't be added to '%s' with ALGORITHM=INSTANT anymore. Please try ALGORITHM=INPLACE/COPY.`                                                                                        |
+| INSTANT の指定で、行バージョンが上限に達している                                                                    | `ER_INNODB_MAX_ROW_VERSION`                         | 4092 | `HY000`  | `Maximum row versions reached for table %s. No more columns can be added or dropped instantly. Please use COPY/INPLACE.`                                                                  |
+| INSTANT の指定で、行の最大の大きさが上限を超えうる                                                                  | `ER_INNODB_INSTANT_ADD_DROP_NOT_SUPPORTED_MAX_SIZE` | 4157 | `HY000`  | `Column can't be added or dropped with ALGORITHM=INSTANT as either max possible row size already crosses max permissible row size or may cross it after add. Try ALGORITHM=INPLACE/COPY.` |
+| COPY で行う `ALTER TABLE` で、外部キーのカラムに、COPY でしかできない `MODIFY COLUMN` をした                        | `ER_FK_COLUMN_CANNOT_CHANGE`                        | 1832 | `HY000`  | `Cannot change column '%-.192s': used in a foreign key constraint '%-.192s'`                                                                                                              |
+| COPY で行う `ALTER TABLE` で、外部キーが参照するカラムに、COPY でしかできない `MODIFY COLUMN` をした                | `ER_FK_COLUMN_CANNOT_CHANGE_CHILD`                  | 1833 | `HY000`  | `Cannot change column '%-.192s': used in a foreign key constraint '%-.192s' of table '%-.192s'`                                                                                           |
+| 行ログの一時ファイルの大きさが上限に達した                                                                          | `ER_INNODB_ONLINE_LOG_TOO_BIG`                      | 1799 | `HY000`  | `Creating index '%-.192s' required more than 'innodb_online_alter_log_max_size' bytes of modification log. Please try again.`                                                             |
+| INPLACE で `AUTO_INCREMENT` のカラムを足す `ALTER TABLE` で、カラムの型の最大値を振った後に、値を振る行が残っている | `ER_AUTOINC_READ_FAILED`                            | 1467 | `HY000`  | `Failed to read auto-increment value from storage engine`                                                                                                                                 |
+| COPY で行う `ALTER TABLE` で、`AUTO_INCREMENT` のカラムを先頭に持つ主キーの値が重複する                             | `ER_DUP_ENTRY`                                      | 1062 | `23000`  | `ALTER TABLE causes auto_increment resequencing, resulting in duplicate entry '%-.192s' for key '%-.192s'`                                                                                |
+| 作り終えたインデックスで、DDL のコミットまでの間に一意のキーが重なった                                              | `ER_DUP_UNKNOWN_IN_INDEX`                           | 1859 | `23000`  | `Duplicate entry for key '%-.192s'`                                                                                                                                                       |
 
 - 1845 と 1846 の最初の `%s` には使えない方式、最後の `%s` には代わりに使える方式が入る
   - INSTANT でできない変更: `ALGORITHM=INSTANT` と `ALGORITHM=COPY/INPLACE`
   - COPY でしかできない変更に INPLACE を指定した: `ALGORITHM=INPLACE` と `ALGORITHM=COPY`
   - 外部キーのカラム (他のテーブルの外部キーが参照するカラムを含む) の `RENAME COLUMN` を COPY で行う: `ALGORITHM=COPY` と `ALGORITHM=INPLACE` (方式を指定しなくても同じ)
   - 他のテーブルの外部キーが参照するカラムの `RENAME COLUMN` だけの変更に INSTANT を指定した: `ALGORITHM=INSTANT` と `ALGORITHM=INPLACE`
+  - 他のトランザクションの書き込みを許せない変更に `LOCK=NONE` を指定した: `LOCK=NONE` と `LOCK=SHARED`
 - 1846 の理由は、変更ごとに次のとおり
 
-  | 変更                                                                                                       | 指定             | 理由                                                 |
-  | ---------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------- |
-  | COPY でしかできない `MODIFY COLUMN`                                                                        | INPLACE          | `Cannot change column type INPLACE`                  |
-  | COPY でしかできない `MODIFY COLUMN`                                                                        | INSTANT          | `Need to rebuild the table to change column type`    |
-  | `ADD FOREIGN KEY`                                                                                          | INPLACE、INSTANT | `Adding foreign keys needs foreign_key_checks=OFF`   |
-  | カラムの数が上限を超える変更                                                                               | INPLACE、INSTANT | `Too many columns`                                   |
-  | 外部キーのカラム (他のテーブルの外部キーが参照するカラムを含む) の `RENAME COLUMN` を含み、COPY で行う変更 | なし、COPY       | `Columns participating in a foreign key are renamed` |
-  | 他のテーブルの外部キーが参照するカラムの `RENAME COLUMN` だけの変更                                        | INSTANT          | `Columns participating in a foreign key are renamed` |
+  | 変更                                                                                                       | 指定                         | 理由                                                 |
+  | ---------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------- |
+  | COPY でしかできない `MODIFY COLUMN` (3780 になる変更を除く)                                                | INPLACE                      | `Cannot change column type INPLACE`                  |
+  | COPY でしかできない `MODIFY COLUMN` (3780 になる変更を除く)                                                | INSTANT                      | `Need to rebuild the table to change column type`    |
+  | `ADD FOREIGN KEY`                                                                                          | INPLACE、INSTANT             | `Adding foreign keys needs foreign_key_checks=OFF`   |
+  | カラムの数が上限を超える変更                                                                               | INPLACE、INSTANT             | `Too many columns`                                   |
+  | 外部キーのカラム (他のテーブルの外部キーが参照するカラムを含む) の `RENAME COLUMN` を含み、COPY で行う変更 | なし、COPY                   | `Columns participating in a foreign key are renamed` |
+  | 他のテーブルの外部キーが参照するカラムの `RENAME COLUMN` だけの変更                                        | INSTANT                      | `Columns participating in a foreign key are renamed` |
+  | COPY で行う変更                                                                                            | COPY と `LOCK=NONE`          | `COPY algorithm requires a lock`                     |
+  | COPY でしかできない変更                                                                                    | `LOCK=NONE` (方式の指定なし) | INPLACE を指定したときの理由と同じ                   |
+  | 足した `AUTO_INCREMENT` のカラムをキーに含むインデックスを作る変更                                         | `LOCK=NONE`                  | `Adding an auto-increment column requires a lock`    |
+  | `AUTO_INCREMENT` のカラムを足す変更                                                                        | INSTANT                      | `Adding an auto-increment column requires a lock`    |
   - 例: `ALGORITHM=INPLACE is not supported. Reason: Cannot change column type INPLACE. Try ALGORITHM=COPY.`
+  - 例: `LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED.`
 
 - INSTANT でできない変更で、理由を示さないものに INSTANT を指定すると、1845 になる
   - e.g. `ADD INDEX`、`DROP INDEX`、主キーの入れ替え、`VARCHAR` を伸ばすだけの `MODIFY COLUMN`、`DROP FOREIGN KEY`
   - 例: `ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE.`
+- 1221 の `%s` には、`ALGORITHM=INSTANT` と `LOCK=NONE/SHARED/EXCLUSIVE` が入る
+  - 例: `Incorrect usage of ALGORITHM=INSTANT and LOCK=NONE/SHARED/EXCLUSIVE`
+- 1832 と 1833 は、変更の後も外部キーのカラムと参照先のカラムの型が合う `MODIFY COLUMN` で返す (e.g. `VARCHAR` の最大の長さを縮める変更)
+  - 型が合わなくなる変更は、3780 になる
+  - `ALGORITHM=INPLACE` か `ALGORITHM=INSTANT` を指定しているか、方式を指定せずに `LOCK=NONE` を指定していれば、1846 になる
+  - `%-.192s` には順に、カラムの名前、外部キーの名前が入る
+  - 1833 の最後の `%-.192s` には、外部キーを持つテーブルの名前が「スキーマ名.テーブル名」の形で入る
+  - 例: `Cannot change column 'v': used in a foreign key constraint 'fk2' of table 'db1.c'`
 - 4158 と 4092 の `%s` には、スキーマ名とテーブル名を `/` でつないだ名前が入る
   - 例: `Maximum row versions reached for table db1/t. No more columns can be added or dropped instantly. Please use COPY/INPLACE.`
 - 1799 の `%-.192s` には、作っていたインデックスの名前が入る
   - 主キーを変えずにテーブルを作り直すときは `PRIMARY` が入る
+- `AUTO_INCREMENT` のカラムを先頭に持つ主キーの重複の 1062 は、書式に `ER_DUP_ENTRY_AUTOINCREMENT_CASE` (1569) のものを使う
+  - 埋め込む値は、「書き込みの値と制約」の 1062 と同じ
+  - 例: 主キー `id` が 0、1、20 の 3 行を持つテーブルで、`id` に `AUTO_INCREMENT` の属性を付ける
+    - `ALTER TABLE causes auto_increment resequencing, resulting in duplicate entry '1' for key 't.PRIMARY'`
+  - 重複したのが主キーでないインデックスなら、「書き込みの値と制約」の 1062 の書式を使う
 - 1859 の `%-.192s` にはインデックスの名前だけが入り、1062 と違って重複した値もテーブル名も入らない
   - 例: `Duplicate entry for key 'uu'`
   - インデックスの構築中と行ログの適用中に見つけた重複は、1062 になる
