@@ -95,6 +95,17 @@ describe("tabsOf", () => {
     expect(tabs).toEqual([]);
   });
 
+  it("leaves out a page of the group that is reached by links only", () => {
+    // GIVEN
+    const linked = { name: "linked", title: "Linked", question: "", module: "a", group: "Simulation" };
+
+    // WHEN
+    const tabs = tabsOf([...pages, linked], first);
+
+    // THEN
+    expect(tabs).toEqual([first, second]);
+  });
+
   it("gives no tabs when there is no current page", () => {
     // GIVEN
     const current = undefined;
