@@ -13,7 +13,7 @@ const cell = (x: number, y: number, width: number, lines: string[], kind?: Figur
 const definition = (y: number): FigureBox => cell(DEFINITION, y, 150, ["新しい定義"], "full");
 const nothing = (y: number): FigureBox => cell(NEW, y, 230, ["作らない"], "free");
 
-const [INSTANT, KEPT, REBUILT, COPIED] = [150, 285, 420, 555];
+const [INSTANT, KEPT, REBUILT, COPIED] = [150, 285, 442, 577];
 
 /** Four rows, each with what a way of changing a table writes, in color, and what it leaves as it is. */
 export const methodsFigure: Figure = {
@@ -55,6 +55,7 @@ export const methodsFigure: Figure = {
     { x: OLD, y: INSTANT + 86, text: "追加より前の行を読むときは、定義に控えた既定値を値にする" },
     { x: 40, y: KEPT + 86, text: "ADD INDEX、ADD UNIQUE、DROP INDEX、DROP FOREIGN KEY" },
     { x: 40, y: KEPT + 108, text: "VARCHAR か VARBINARY の長さを伸ばすだけの MODIFY COLUMN" },
+    { x: 40, y: KEPT + 130, text: "VARCHAR を VARBINARY に変える MODIFY COLUMN" },
     { x: OLD, y: KEPT + 86, text: "DROP INDEX では、作らずに、そのインデックスの B+Tree を解放する" },
     { x: OLD, y: KEPT + 108, text: "DROP FOREIGN KEY と MODIFY COLUMN では、作らずに、定義だけを書き換える" },
     { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY (DROP PRIMARY KEY と同時に指定)" },
