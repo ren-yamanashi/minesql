@@ -5,8 +5,16 @@ import { moduleId } from "../model/model";
  * What a page tells the shell about itself, in `src/pages/<name>/meta.ts`.
  * Without an order it is reached by links only. One that is aside is at the right end of the header.
  * Without a module it is a page of every module.
+ * The pages of a module with the same group are one item of the header, and tabs above the page switch between them.
  */
-export type PageMeta = { title: string; question: string; order?: number; isAside?: boolean; module?: string };
+export type PageMeta = {
+  title: string;
+  question: string;
+  order?: number;
+  isAside?: boolean;
+  module?: string;
+  group?: string;
+};
 
 export type Page = PageMeta & { name: string; Component: LazyExoticComponent<ComponentType> };
 

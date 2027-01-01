@@ -48,6 +48,26 @@
   color: var(--on-accent);
 }
 
+.shell-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-tabs a {
+  padding: 8px 12px 6px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.shell-tabs a[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .shell-main {
   flex: 1;
   min-height: 0;

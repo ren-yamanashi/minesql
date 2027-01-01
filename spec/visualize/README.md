@@ -25,7 +25,7 @@ Under `vp dev`, the button 配置を直す of the page `model` lets the reader d
 
 ## Add a page
 
-A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the order in the navigation and the module) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`. Without an order, the page is left out of the navigation and reached by links only. Without a module, it is a page of every module.
+A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the order in the navigation and the module) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`. Without an order, the page is left out of the navigation and reached by links only. Without a module, it is a page of every module. The pages of a module with the same `group` in `meta.ts` are one item of the navigation, named by the group, and tabs above the page switch between them by their titles.
 
 - A page reads the model through `src/model/` and does not branch on the id of an item
 - `src/map/` moves and zooms a picture for the pages whose picture is larger than the window

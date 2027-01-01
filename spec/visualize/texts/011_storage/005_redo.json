@@ -2009,7 +2009,8 @@
   "src/pages/redo-checkpoint-operate/meta.ts": {
     "module": "011_storage/005_redo",
     "texts": [
-      "シミュレーション (チェックポイント)",
+      "シミュレーション",
+      "チェックポイント",
       "チェックポイントの LSN がいつ進むか。redo ログファイルの空きが足りなくなると、何が起きるか"
     ]
   },
@@ -2333,7 +2334,8 @@
   "src/pages/redo-commit-operate/meta.ts": {
     "module": "011_storage/005_redo",
     "texts": [
-      "シミュレーション (コミット)",
+      "シミュレーション",
+      "コミット",
       "ページの変更とコミットの redo ログが、いつディスクに届くか。クラッシュすると、どこまで残るか"
     ]
   },
