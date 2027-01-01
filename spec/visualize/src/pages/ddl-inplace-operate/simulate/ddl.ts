@@ -20,7 +20,7 @@ import { takenBy, withEntry, withoutEntry } from "./write";
 
 type Going = Exclude<Next, "committed" | "rolled back">;
 
-/** Whether the DDL can go on. The preparation and the commit wait for every other transaction to end. */
+/** Whether the DDL can go on. The preparation and the commit wait for the transactions of the DML to end. */
 export function canAdvance(server: Server): boolean {
   if (server.next === "committed" || server.next === "rolled back") return false;
   return !((server.next === "prepare" || server.next === "commit") && isAnyOpen(server));
@@ -127,7 +127,7 @@ function apply(trace: Trace): string {
 function commit(trace: Trace): string {
   trace.show({
     path: visits("inplace", "instruct-commit"),
-    note: "ほかのトランザクションが終わるのを待ってから指示する",
+    note: "テーブル t を使っているほかのトランザクションが終わるのを待ってから指示する",
     rules: [{ rule: "inplace-phases" }],
   });
   if (trace.index.isCorrupted) {

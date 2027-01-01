@@ -51,6 +51,7 @@ export const fillPage: Answer = {
       ),
       effect: "割合が 100% でも、クラスタ化インデックスだけは空きを残す",
       details: [{ rule: "reserved-space" }],
+      simulation: "割合 100 で、主キーの順が変わらない作り直し",
     },
     {
       id: "secondary",
@@ -66,6 +67,7 @@ export const fillPage: Answer = {
       ),
       effect: "次のレコードが入らなくなるまで、同じページに入れる",
       details: [{ rule: "reserved-space" }],
+      simulation: "割合 100 のセカンダリインデックス",
     },
     {
       id: "lowered",

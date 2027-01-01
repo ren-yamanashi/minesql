@@ -54,6 +54,7 @@ export const newIndexVisibility: Answer = {
       ),
       effect: "トランザクションを始めた時点ではなく、Read View を作った時点で決まる",
       details: [{ rule: "index-states" }],
+      simulation: "DDL のコミットの後に作った Read View で、作ったインデックスを読む",
     },
     {
       id: "invisible",
@@ -70,6 +71,7 @@ export const newIndexVisibility: Answer = {
       ),
       effect: "破損の印が無いので、返すのはテーブルの定義が変わったエラー",
       details: [{ rule: "unusable-index-error" }],
+      simulation: "DDL のコミットの前に作った Read View で、作ったインデックスを読む",
     },
   ],
   common: ["usable-index"],
