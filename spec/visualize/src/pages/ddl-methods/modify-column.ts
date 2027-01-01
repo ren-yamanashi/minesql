@@ -73,6 +73,7 @@ export const modifyColumn: readonly Change[] = [
     exceptions: [
       "変更後のテーブルで、AUTO_INCREMENT のカラムが 2 つ以上になるか、それをキーの先頭に持つインデックスがなければ、エラーにする",
       "外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
+      "属性を付ける変更で、値が 0 の行に振った値で一意のキーが重なれば、エラーにする",
     ],
     exceptionRules: [{ rule: "auto-increment-key" }, { rule: "copy-foreign-key-column" }],
     rules: [
