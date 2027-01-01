@@ -113,8 +113,8 @@ export const changes: readonly Change[] = [
     row: "`DROP INDEX`",
     way: "in-place",
     freed: "消すインデックスの B+Tree を解放する",
-    exceptions: [],
-    exceptionRules: [],
+    exceptions: ["AUTO_INCREMENT のカラムをキーの先頭に持つインデックスがなくなるときは、エラーにする"],
+    exceptionRules: [{ rule: "auto-increment-key" }],
     rules: [],
     mysql: {
       short: "主キーに昇格した UNIQUE キーを消すだけなら、COPY で行う",
@@ -184,10 +184,18 @@ export const changes: readonly Change[] = [
     way: "rebuild",
     made: "新しいテーブル",
     exceptions: [
-      "足すカラムをキーの先頭に持つインデックスを同時に足さないときと、テーブルに AUTO_INCREMENT のカラムが既にあるときは、エラーにする",
+      "変更後のテーブルで、AUTO_INCREMENT のカラムが 2 つ以上になるか、それをキーの先頭に持つインデックスがなければ、エラーにする",
       "カラムの型の最大値を振った後に、値を振る行が残っていれば、エラーにする",
     ],
-    exceptionRules: [{ rule: "auto-increment-key" }, { rule: "auto-increment-with-instant" }],
+    exceptionRules: [
+      {
+        rule: "auto-increment-key",
+        notes: [
+          "例: 前の AUTO_INCREMENT のカラムを同じ ALTER TABLE で消せば、別のカラムとそのインデックスを足しても、エラーにしない",
+        ],
+      },
+      { rule: "auto-increment-with-instant" },
+    ],
     rules: [
       { rule: "add-auto-increment" },
       {

@@ -15,19 +15,48 @@ rules: {
 			{to: "rules.auto-increment-with-instant"},
 			{to: "rules.allowed-operations", part: "cases.2"},
 		]
-		source: {section: "方式の判定", lines: [200]}
+		source: {section: "方式の判定", lines: [209]}
 	}
 	"auto-increment-key": {
 		of:    "ddl"
 		shape: "ordered-trial"
-		on:    "`ADD COLUMN` で `AUTO_INCREMENT` のカラムを足せるかの判定"
+		on:    "`CREATE TABLE` が作るテーブルと、`ALTER TABLE` の後のテーブルの、`AUTO_INCREMENT` のカラムの検査"
 		cases: [
-			{when: "テーブルに `AUTO_INCREMENT` のカラムが既にある", then: "エラーにする"},
-			{when: "足すカラムをキーの先頭に持つインデックスを、同じ `ALTER TABLE` で足さない", then: "エラーにする"},
+			{when: "`AUTO_INCREMENT` のカラムが 2 つ以上ある", then: "エラーにする"},
+			{when: "`AUTO_INCREMENT` のカラムがあり、それをキーの先頭に持つインデックスがない", then: "エラーにする"},
 		]
-		otherwise: "カラムを足す"
-		links:     [{to: "rules.add-auto-increment", as: "refines"}]
-		source:    {section: "方式の判定", lines: [201, 202]}
+		otherwise:  "エラーにしない"
+		notes:      ["`ALTER TABLE` は、方式を決める前に検査する"]
+		quantities: [{part: "cases.1", subject: "`AUTO_INCREMENT` のカラムの数", op: ">=", value: 2}]
+		examples: [
+			{part: "cases.2", given: "`AUTO_INCREMENT` のカラムをキーの先頭に持つインデックスが 1 つだけのとき、そのインデックスを `DROP INDEX` で消す", result: "エラーにする"},
+			{part: "otherwise", given: "`AUTO_INCREMENT` のカラムを消し、別の `AUTO_INCREMENT` のカラムとそのインデックスを足す `ALTER TABLE`", result: "エラーにしない"},
+		]
+		links: [
+			{to: "responsibilities.decide-method", as: "precedes"},
+			{to: "rules.alter-method", part: "rows.`DROP INDEX`"},
+			{to: "rules.add-auto-increment"},
+			{to: "rules.give-auto-increment"},
+		]
+		source: {section: "方式の判定", lines: [204, 205, 206, 207, 208]}
+	}
+	"give-auto-increment": {
+		of:        "ddl"
+		shape:     "invariant"
+		on:        "`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付ける変更"
+		statement: "値が 0 の行に、挿入の採番と同じ手順で値を振る"
+		examples: [{
+			given:  "主キー `id` が 0、10、20 の 3 行を持つテーブルで、`id` に属性を付ける"
+			result: "`id` は 1、10、20 になり、カウンタは 21 になる"
+		}]
+		refs: [{kind: "module", target: "011_storage/001_boundary"}]
+		links: [
+			{to: "rules.alter-method", part: "rows.`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付けるか外す変更", as: "refines"},
+			{to: "rules.auto-increment-key"},
+			{to: "flows.copy", part: "steps.copy-rows"},
+			{to: "rules.copy-insert"},
+		]
+		source: {section: "方式の判定", lines: [184, 185, 186]}
 	}
 	"auto-increment-with-instant": {
 		of:    "ddl"
@@ -39,7 +68,7 @@ rules: {
 			{to: "rules.add-auto-increment", as: "refines"},
 			{to: "rules.method-by-algorithm", part: "rows.`ALGORITHM=INSTANT`", as: "refines"},
 		]
-		source: {section: "方式の判定", lines: [210]}
+		source: {section: "方式の判定", lines: [218]}
 	}
 	"inplace-auto-increment": {
 		of:    "ddl"
@@ -85,7 +114,7 @@ rules: {
 			{to: "flows.inplace", part: "steps.build"},
 			{to: "flows.build-index", part: "steps.is-order-kept"},
 		]
-		source: {section: "方式の判定", lines: [203, 204, 205, 206, 207, 211, 212, 213]}
+		source: {section: "方式の判定", lines: [210, 211, 212, 213, 214, 219, 220, 221]}
 	}
 	"copy-auto-increment": {
 		of:        "ddl"
@@ -111,15 +140,23 @@ rules: {
 			{to: "flows.copy", part: "steps.copy-rows"},
 			{to: "rules.copy-insert"},
 		]
-		source: {section: "方式の判定", lines: [208, 211, 212, 214]}
+		source: {section: "方式の判定", lines: [215, 219, 220, 222]}
 	}
 	"counter-after-alter": {
-		of:        "ddl"
-		shape:     "invariant"
-		on:        "`AUTO_INCREMENT` のカラムを足す `ALTER TABLE` の後"
-		statement: "テーブルのカウンタを、最後に振った値の次に振る値にする"
-		refs:      [{kind: "module", target: "011_storage/001_boundary"}]
-		links:     [{to: "rules.add-auto-increment", as: "refines"}]
-		source:    {section: "方式の判定", lines: [209]}
+		of:     "ddl"
+		shape:  "lookup"
+		on:     "`AUTO_INCREMENT` のカラムを足す `ALTER TABLE` の後"
+		name:   "方式ごとの、テーブルのカウンタ"
+		keys:   ["方式", "テーブルの行"]
+		values: ["カウンタ"]
+		rows: [
+			{key: ["INPLACE", "ある"], value: ["走査が次の行に振るはずだった値"]},
+			{key: ["INPLACE", "ない"], value: ["1 行目に振るはずだった値"]},
+			{key: ["COPY", "ある"], value: ["挿入の採番が進めた値"]},
+			{key: ["COPY", "ない"], value: ["進めない"]},
+		]
+		refs:   [{kind: "module", target: "011_storage/001_boundary"}]
+		links:  [{to: "rules.add-auto-increment", as: "refines"}]
+		source: {section: "方式の判定", lines: [216, 217]}
 	}
 }

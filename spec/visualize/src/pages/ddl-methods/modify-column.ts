@@ -1,7 +1,7 @@
 import type { Change } from "./changes";
 import { MATCHING_TYPES, MATCHING_TYPES_SHORT } from "./unlike-mysql";
 
-/** The changes of the type or of the length of a column. */
+/** The changes of the type, of the length, or of the attribute of a column. */
 export const modifyColumn: readonly Change[] = [
   {
     id: "type",
@@ -64,5 +64,24 @@ export const modifyColumn: readonly Change[] = [
       { rule: "copy-foreign-key-column" },
     ],
     rules: [],
+  },
+  {
+    id: "auto-increment-attribute",
+    row: "`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付けるか外す変更",
+    way: "copy",
+    made: "中間テーブル",
+    exceptions: [
+      "変更後のテーブルで、AUTO_INCREMENT のカラムが 2 つ以上になるか、それをキーの先頭に持つインデックスがなければ、エラーにする",
+      "外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
+    ],
+    exceptionRules: [{ rule: "auto-increment-key" }, { rule: "copy-foreign-key-column" }],
+    rules: [
+      {
+        rule: "give-auto-increment",
+        notes: [
+          "例: 主キー id が 0、10、20 の 3 行を持つテーブルで、id に属性を付けると、id は 1、10、20 になり、カウンタは 21 になる",
+        ],
+      },
+    ],
   },
 ];

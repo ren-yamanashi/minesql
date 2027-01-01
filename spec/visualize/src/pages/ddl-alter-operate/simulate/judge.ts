@@ -68,11 +68,11 @@ function judgeChange(table: Table, change: Change, changes: readonly Change[]): 
     case "modify column":
       return judgeType(columnOf(table, change.column).type, change.type);
     case "add foreign key": {
-      const checked = byRow(9, "copy", "既存の行の値が参照先にあるかを検査するので、COPY でしかできない");
+      const checked = byRow(10, "copy", "既存の行の値が参照先にあるかを検査するので、COPY でしかできない");
       return { ...checked, rules: [...checked.rules, ruleRef("add-foreign-key")] };
     }
     case "drop foreign key":
-      return byRow(10, "in-place");
+      return byRow(11, "in-place");
   }
 }
 

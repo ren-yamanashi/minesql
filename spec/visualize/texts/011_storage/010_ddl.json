@@ -478,6 +478,7 @@
       "INPLACE で、定義の型と長さだけを書き換える",
       "`MODIFY COLUMN` で `VARCHAR` か `VARBINARY` の最大のバイト数を伸ばすだけの変更",
       "INPLACE で、定義の長さだけを書き換える",
+      "`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付けるか外す変更",
       "COPY で、既存の行を検査する",
       "INPLACE で、テーブルを作り直さず、定義だけを書き換える",
       "`AUTO_INCREMENT` のカラムを足す `ADD COLUMN`"
@@ -486,19 +487,15 @@
   "011_storage/010_ddl:rules.auto-increment-key": {
     "module": "011_storage/010_ddl",
     "texts": [
-      "`ADD COLUMN` で `AUTO_INCREMENT` のカラムを足せるかの判定",
-      "テーブルに `AUTO_INCREMENT` のカラムが既にある",
+      "`CREATE TABLE` が作るテーブルと、`ALTER TABLE` の後のテーブルの、`AUTO_INCREMENT` のカラムの検査",
+      "`AUTO_INCREMENT` のカラムが 2 つ以上ある",
       "エラーにする",
-      "足すカラムをキーの先頭に持つインデックスを、同じ `ALTER TABLE` で足さない",
-      "カラムを足す"
-    ]
-  },
-  "011_storage/010_ddl:rules.auto-increment-with-instant": {
-    "module": "011_storage/010_ddl",
-    "texts": [
-      "`AUTO_INCREMENT` のカラムを足す `ADD COLUMN`",
-      "`ALGORITHM=INSTANT` を指定した",
-      "エラーにする"
+      "`AUTO_INCREMENT` のカラムがあり、それをキーの先頭に持つインデックスがない",
+      "エラーにしない",
+      "`AUTO_INCREMENT` のカラムをキーの先頭に持つインデックスが 1 つだけのとき、そのインデックスを `DROP INDEX` で消す",
+      "`AUTO_INCREMENT` のカラムを消し、別の `AUTO_INCREMENT` のカラムとそのインデックスを足す `ALTER TABLE`",
+      "`ALTER TABLE` は、方式を決める前に検査する",
+      "`AUTO_INCREMENT` のカラムの数"
     ]
   },
   "011_storage/010_ddl:rules.create-column-limit": {
@@ -516,6 +513,23 @@
     "texts": [
       "テーブルを作る DDL のロールバック",
       "残った記録の再生でファイルと B+Tree を消し、内部形式を破棄する"
+    ]
+  },
+  "011_storage/010_ddl:rules.give-auto-increment": {
+    "module": "011_storage/010_ddl",
+    "texts": [
+      "`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付ける変更",
+      "値が 0 の行に、挿入の採番と同じ手順で値を振る",
+      "主キー `id` が 0、10、20 の 3 行を持つテーブルで、`id` に属性を付ける",
+      "`id` は 1、10、20 になり、カウンタは 21 になる"
+    ]
+  },
+  "011_storage/010_ddl:rules.auto-increment-with-instant": {
+    "module": "011_storage/010_ddl",
+    "texts": [
+      "`AUTO_INCREMENT` のカラムを足す `ADD COLUMN`",
+      "`ALGORITHM=INSTANT` を指定した",
+      "エラーにする"
     ]
   },
   "011_storage/010_ddl:rules.inplace-auto-increment": {
@@ -561,7 +575,16 @@
     "module": "011_storage/010_ddl",
     "texts": [
       "`AUTO_INCREMENT` のカラムを足す `ALTER TABLE` の後",
-      "テーブルのカウンタを、最後に振った値の次に振る値にする"
+      "方式ごとの、テーブルのカウンタ",
+      "方式",
+      "テーブルの行",
+      "カウンタ",
+      "ある",
+      "走査が次の行に振るはずだった値",
+      "ない",
+      "1 行目に振るはずだった値",
+      "挿入の採番が進めた値",
+      "進めない"
     ]
   },
   "011_storage/010_ddl:rules.inplace-phases": {
@@ -953,7 +976,7 @@
   "011_storage/010_ddl:rules.lock-clause": {
     "module": "011_storage/010_ddl",
     "texts": [
-      "COPY が行をコピーする間と、INPLACE の本体の段の間",
+      "COPY が行をコピーする間、INPLACE の本体の段の間、INSTANT が定義を書き換えるまでの間",
       "`LOCK` の指定ごとの、他のトランザクションに許す操作",
       "`LOCK` の指定",
       "他のトランザクションに許す操作",
@@ -1785,7 +1808,7 @@
       "1 つの ALTER TABLE に、いくつでも書ける",
       "{…} つまで。同じカラムへの変更は、組み合わせられない",
       "変更の種類",
-      "ADD UNIQUE、テーブル名の変更、複数のカラムのインデックスなどもある",
+      "ADD UNIQUE、テーブル名の変更、AUTO_INCREMENT を付けるか外す MODIFY COLUMN、複数のカラムのインデックスなどもある",
       "省く。ADD COLUMN には、UNIQUE、主キー、AUTO_INCREMENT、カラムの位置を付けない。ADD COLUMN の型は INT、VARCHAR(10)、VARCHAR(1500) から選ぶ。型の変更は INT から VARCHAR(20) へだけにし、VARCHAR の長さは 10、20、63、64 のどれかに変える",
       "変更できるカラム",
       "主キー、インデックス、外部キーのカラムにも、消す変更や型の変更を書ける。外部キーのカラムと、外部キーが参照するカラムを、消すか、合わない型に変えると、エラーになる",
@@ -3328,6 +3351,7 @@
       "足した UNIQUE キーが主キーに昇格するとき",
       "INPLACE で、テーブルを作り直す",
       "消すインデックスの B+Tree を解放する",
+      "AUTO_INCREMENT のカラムをキーの先頭に持つインデックスがなくなるときは、エラーにする",
       "主キーに昇格した UNIQUE キーを消すだけなら、COPY で行う",
       "主キーに昇格した UNIQUE キーを消すだけの変更",
       "新しいテーブル",
@@ -3345,8 +3369,9 @@
       "無効にしたときだけ、INPLACE にできる",
       "設定を持たないので、常に COPY で行う",
       "`AUTO_INCREMENT` のカラムを足す `ADD COLUMN`",
-      "足すカラムをキーの先頭に持つインデックスを同時に足さないときと、テーブルに AUTO_INCREMENT のカラムが既にあるときは、エラーにする",
+      "変更後のテーブルで、AUTO_INCREMENT のカラムが 2 つ以上になるか、それをキーの先頭に持つインデックスがなければ、エラーにする",
       "カラムの型の最大値を振った後に、値を振る行が残っていれば、エラーにする",
+      "例: 前の AUTO_INCREMENT のカラムを同じ ALTER TABLE で消せば、別のカラムとそのインデックスを足しても、エラーにしない",
       "採番の式は、挿入の採番で次のカウンタを計算する式。開始値と増分は、サーバーの設定",
       "理由: NULL を持たないため",
       "INPLACE でテーブルを作り直すか、COPY で行う",
@@ -3425,7 +3450,11 @@
       "最大のバイト数が 255 バイト以下から 256 バイト以上に変わるときは、COPY で行う",
       "INPLACE にしないときは、型の変更と同じく COPY で行う",
       "256 バイト以上に変わるときに INPLACE にしないのは、長さを表すバイト数が変わるため",
-      "変更前から 256 バイト以上なら、伸ばすだけの変更は INPLACE で行う"
+      "変更前から 256 バイト以上なら、伸ばすだけの変更は INPLACE で行う",
+      "`MODIFY COLUMN` で `AUTO_INCREMENT` の属性を付けるか外す変更",
+      "変更後のテーブルで、AUTO_INCREMENT のカラムが 2 つ以上になるか、それをキーの先頭に持つインデックスがなければ、エラーにする",
+      "外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
+      "例: 主キー id が 0、10、20 の 3 行を持つテーブルで、id に属性を付けると、id は 1、10、20 になり、カウンタは 21 になる"
     ]
   },
   "src/pages/ddl-methods/page.tsx": {
@@ -3434,7 +3463,7 @@
       "表は、1 つの ALTER TABLE で 1 種類の変更だけをし、方式を ALGORITHM で指定しない場合。テーブルには行がある。表の行を押すと、その変更の図と規則が右に出る",
       "1 つの ALTER TABLE に変更が複数ある場合",
       "他のトランザクションに許す操作",
-      "ALTER TABLE の間に、他のトランザクションがテーブルを読み書きできるかは、方式で決まり、LOCK で狭められる。指定が及ぶのは、COPY が行をコピーする間と、INPLACE の本体の段の間。INSTANT では、許さない操作を、定義を書き換える前から止める"
+      "ALTER TABLE の間に、他のトランザクションがテーブルを読み書きできるかは、方式で決まり、LOCK で狭められる。指定が及ぶのは、COPY が行をコピーする間、INPLACE の本体の段の間、INSTANT が定義を書き換えるまでの間"
     ]
   },
   "src/pages/ddl-methods/unlike-mysql.ts": {
@@ -3593,6 +3622,7 @@
       "ADD PRIMARY KEY (DROP PRIMARY KEY と同時に指定)",
       "AUTO_INCREMENT のカラムを足す ADD COLUMN",
       "MODIFY COLUMN による型の変更、ADD FOREIGN KEY",
+      "AUTO_INCREMENT を付けるか外す MODIFY COLUMN",
       "サーバーがコピーの前に印を付けさせ、挿入で undo ログと行ロックを省く"
     ]
   },

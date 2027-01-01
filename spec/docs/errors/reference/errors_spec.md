@@ -162,7 +162,7 @@
 - INPLACE で `AUTO_INCREMENT` のカラムに振る値が残っていないとき (1467): [値を振る箇所](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0ctx.cc#L257-L260)、[エラーを返す箇所](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0loader.cc#L496-L499)
 - 作り終えたインデックスで重なった一意のキーは、コミットの段で 1859 にする: [handler0alter.cc の commit_try_norebuild](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L7142-L7170)
 - 主キーが 2 つある定義: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L8405-L8409)
-- `AUTO_INCREMENT` のカラムを足す変更で、キーの先頭に持つインデックスがないか、`AUTO_INCREMENT` のカラムが既にあるとき (1075): [キーの先頭に持つインデックスがない](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L8454-L8457)、[`AUTO_INCREMENT` のカラムが 2 つ以上になる](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L8346-L8349)
+- `CREATE TABLE` か `ALTER TABLE` の後のテーブルで、`AUTO_INCREMENT` のカラムが 2 つ以上あるか、キーの先頭に持つインデックスがないとき (1075): [キーの先頭に持つインデックスがない](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L8454-L8457)、[`AUTO_INCREMENT` のカラムが 2 つ以上ある](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L8346-L8349)
 - 主キーのない定義 (1173): [sql_table.cc の check_promoted_index](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L7697-L7700)
   - MySQL は、主キーを必須とするストレージエンジンでだけ返す (InnoDB では返さない)
 - 行の最大の大きさが上限を超える定義 (1118): [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L408-L413)
@@ -194,6 +194,6 @@
 - 名前解決、値、外部キー、アカウント、権限の各行のメッセージの例は、ローカルの MySQL で実行して得た
   - 番号、SQLSTATE、書式は 8.4 のソースの定義と一致した
   - SQLSTATE は内部セッションが作る値で、X Protocol でも同じ値になる
-- 主キーを 2 つ以上定義したときの行、`AUTO_INCREMENT` のカラムを足す変更の行 (1075)、外部キーに関わるカラムを変える `ALTER TABLE` の行 (3780、1828、1829)、`ALTER TABLE` の方式の各行の番号、SQLSTATE、メッセージ、埋め込む値は、MySQL 8.4.7 で実行して得た
+- 主キーを 2 つ以上定義したときの行、`AUTO_INCREMENT` のカラムの行 (1075、`CREATE TABLE` と `ALTER TABLE`)、外部キーに関わるカラムを変える `ALTER TABLE` の行 (3780、1828、1829)、`ALTER TABLE` の方式の各行の番号、SQLSTATE、メッセージ、埋め込む値は、MySQL 8.4.7 で実行して得た
   - 1799 は、行ログの上限を 65536 バイトに下げ、DDL の間に別のセッションが行を挿入して得た
   - 1859 は、`ADD UNIQUE KEY` がコミットの前のメタデータロックを待つ間に、別のセッションが重複する値を挿入してコミットして得た (構築中に挿入すると 1062 になった)

@@ -48,7 +48,7 @@ export const scaled: readonly ScaledItem[] = [
   },
   {
     name: "変更の種類",
-    real: "ADD UNIQUE、テーブル名の変更、複数のカラムのインデックスなどもある",
+    real: "ADD UNIQUE、テーブル名の変更、AUTO_INCREMENT を付けるか外す MODIFY COLUMN、複数のカラムのインデックスなどもある",
     here: "省く。ADD COLUMN には、UNIQUE、主キー、AUTO_INCREMENT、カラムの位置を付けない。ADD COLUMN の型は INT、VARCHAR(10)、VARCHAR(1500) から選ぶ。型の変更は INT から VARCHAR(20) へだけにし、VARCHAR の長さは 10、20、63、64 のどれかに変える",
   },
   {

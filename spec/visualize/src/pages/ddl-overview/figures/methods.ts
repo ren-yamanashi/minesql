@@ -60,6 +60,7 @@ export const methodsFigure: Figure = {
     { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY (DROP PRIMARY KEY と同時に指定)" },
     { x: 40, y: REBUILT + 108, text: "AUTO_INCREMENT のカラムを足す ADD COLUMN" },
     { x: 40, y: COPIED + 86, text: "MODIFY COLUMN による型の変更、ADD FOREIGN KEY" },
+    { x: 40, y: COPIED + 108, text: "AUTO_INCREMENT を付けるか外す MODIFY COLUMN" },
     { x: OLD, y: COPIED + 86, text: "サーバーがコピーの前に印を付けさせ、挿入で undo ログと行ロックを省く" },
   ],
 };

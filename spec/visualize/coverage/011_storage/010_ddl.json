@@ -329,6 +329,9 @@
   "rules.auto-increment-key": {
     "pages": ["ddl-methods"]
   },
+  "rules.give-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
   "rules.auto-increment-with-instant": {
     "pages": ["ddl-methods"]
   },

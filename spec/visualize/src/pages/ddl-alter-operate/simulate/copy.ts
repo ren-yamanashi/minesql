@@ -30,7 +30,7 @@ function fail(trace: Trace, id: number, orphan: string): string {
   trace.show({
     text: `${idColumn(trace.other).name} が ${id} の行を、中間テーブルに挿入できずに止まる`,
     note: `${orphan} を id に持つ行が、参照先の p に無い`,
-    rules: [ruleRef("alter-method", "rows.9")],
+    rules: [ruleRef("alter-method", "rows.10")],
     focus: { at: "table", rows: [id] },
   });
   trace.set({ other: undefined, isMarked: undefined });
@@ -63,7 +63,7 @@ function copyRows(trace: Trace, from: Table): string | undefined {
       rules: [
         ruleRef("copy-insert"),
         ...(defaults.length > 0 ? [ruleRef("read-old-record")] : []),
-        ...(isChecked ? [ruleRef("alter-method", "rows.9")] : []),
+        ...(isChecked ? [ruleRef("alter-method", "rows.10")] : []),
       ],
       focus: { at: "other", rows: [id] },
     });
