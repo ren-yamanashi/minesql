@@ -1,7 +1,7 @@
 import { visits } from "../../operate/simulate/trace";
 import { type RowId, SEGMENTS } from "../scale";
 import type { LogKind, Old, RecordKind, Row } from "../server";
-import { allocateLog, kindText, writeRecord } from "./log";
+import { allocateLog, hasLogFor, kindText, refuseLog, writeRecord } from "./log";
 import type { Trace } from "./trace";
 
 /** What a statement does to one row. */
@@ -73,6 +73,7 @@ export function changeRow(trace: Trace, change: Change): void {
 
   const recordKind = recordKindOf(change, now);
   const kind: LogKind = recordKind === "insert" ? "insert" : "update";
+  if (!hasLogFor(trace, kind)) return refuseLog(trace, kind, row);
   const isAllocated = allocateLog(trace, kind);
   const { next: no, id, locked } = trace.transaction;
   const old = oldOf(change, now);

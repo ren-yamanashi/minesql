@@ -12,6 +12,7 @@ import {
   writeUndoState,
 } from "./leave";
 import { undoTo } from "./rollback";
+import { enterBegin } from "./start";
 import { backToNotStarted, disposeInsertUndo, syncRedo } from "./tidy";
 import type { Trace } from "./trace";
 
@@ -78,6 +79,10 @@ export function advanceEnd(trace: Trace, name: Name, kind: Ending["kind"]): void
   // The frame of a step shows it as done
   trace.set(name, { ending: now });
   work[steps[done]](trace, { name, ending: now, rules });
+  if (now.done === steps.length && now.begin !== undefined) {
+    enterBegin(trace, name, now.begin);
+    return;
+  }
   const called = kind === "commit" ? "コミット" : "ロールバック";
   trace.end(
     now.done === steps.length

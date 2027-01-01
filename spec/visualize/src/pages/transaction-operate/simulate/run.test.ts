@@ -6,12 +6,14 @@ import { examples } from "../examples";
 import { flows, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
 import { FIRST_VALUE, MAX_RECORDS, type Name, NAMES, ROWS } from "../scale";
-import { isEnding, type Mode, type Server, startServer } from "../server";
+import { isEnding, isReadOnly, type Mode, type Server, startServer } from "../server";
 import { everyOperation, moves, play } from "../testing/play";
 import { after, canRun, type Operation, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 const begin = (by: Name): Operation => ({ by, kind: "begin" });
+const snapshot = (by: Name): Operation => ({ by, kind: "begin-with-snapshot" });
+const both = (by: Name): Operation[] => [begin(by), snapshot(by)];
 const read = (by: Name, row: number, mode?: Mode): Operation => ({
   by,
   kind: "statement",
@@ -25,8 +27,15 @@ const change = (by: Name, kind: "update" | "insert", row: number): Operation => 
 const goOn = (by: Name): Operation => ({ by, kind: "continue" });
 const end = (by: Name): Operation => ({ by, kind: "end-statement" });
 const undo = (by: Name): Operation => ({ by, kind: "undo-statement" });
+const timeOut = (by: Name): Operation => ({ by, kind: "timeout" });
+const disconnect = (by: Name): Operation => ({ by, kind: "disconnect" });
 const commit = (by: Name, count = 1): Operation[] => Array.from({ length: count }, () => ({ by, kind: "commit" }));
 const rollBack = (by: Name, count = 1): Operation[] => Array.from({ length: count }, () => ({ by, kind: "rollback" }));
+const restart: Operation = { kind: "restart" };
+/** A whole transaction that updates a row and commits, which takes an ID and a number. */
+const write = (by: Name, row: number): Operation[] => [begin(by), change(by, "update", row), end(by), ...commit(by, 8)];
+/** The rules of the three steps of a startup. */
+const STARTUP = ["system-page-position", "counter-at-startup", "write-back-at-startup"];
 
 /** The rules of each step, in the order in which the step shows them. */
 const rulesOf = (frames: readonly Frame[]): string[] =>
@@ -65,6 +74,11 @@ const SCENES: Record<string, string> = {
   "a statement that is undone in a transaction": "statement-rollback-keeps-locks",
   "a statement that is undone outside of BEGIN": "statement-rollback-outside-begin",
   "a rollback of a transaction that wrote": "whole-rollback-bound",
+  "a BEGIN with a transaction in progress": "begin-commits-previous",
+  "a start with a consistent snapshot": "consistent-snapshot",
+  "a wait for a row lock that goes past its limit": "rollback-range/rows.2",
+  "a lost connection": "rollback-on-disconnect",
+  "a startup after a crash": "counter-at-startup",
 };
 
 describe("run", () => {
@@ -168,24 +182,94 @@ describe("run", () => {
   });
 
   it("gives out every ID and every number once, from the smallest", () => {
-    return everyOperation(({ now }) => {
+    return everyOperation(({ operation, before, now }) => {
       // WHEN
       const values = now.given.map(({ value }) => value);
+      const taken = values.slice(before.given.length);
 
-      // THEN
-      expect(values).toEqual(values.map((_, at) => FIRST_VALUE + at));
+      // THEN an operation takes the values that follow the counter, and a startup takes none
+      expect(taken).toEqual(taken.map((_, at) => before.counter + at));
+      if (operation.kind !== "restart") expect(now.counter).toBe(before.counter + taken.length);
+      expect(values.every((value, at) => at === 0 || value > values[at - 1])).toBe(true);
+      expect(values.every((value) => value >= FIRST_VALUE)).toBe(true);
+    });
+  });
+
+  it("starts the counter after a crash 2 × 256 past the value on the page, and writes it back before it gives one out", () => {
+    // GIVEN the page was written when 256 was given out, and the counter has gone on to 258
+    const before = [...write("T1", 20), ...write("T2", 30)];
+
+    // WHEN
+    const frames = framesOf(before, [restart]);
+    const again = framesOf([...before, restart, ...write("T1", 20)], [restart]);
+
+    // THEN
+    expect(frames.map(({ server }) => [server.counter, server.page, server.numberLimit])).toEqual([
+      [258, 257, 258],
+      [769, 257, 769],
+      [769, 769, 769],
+    ]);
+    expect(rulesOf(frames)).toEqual(STARTUP);
+    expect(frames.map(({ text, note }) => [text, note])).toEqual([
+      [
+        "トランザクションシステムのページから、カウンタの値を読む",
+        "クラッシュの前に次に払い出す値だった 258 は、メモリと一緒に消えた。ページに書いてある値は 257",
+      ],
+      [
+        "読んだ値に 2 × 256 を足した値を、次に払い出す値にする",
+        "257 + 2 × 256 = 769。クラッシュの前に最後に払い出した 257 より大きいので、値は重ならない",
+      ],
+      [
+        "払い出しを始める前に、その値をページへ書き戻す",
+        "ページの値を 769 にする。書き戻さないと、ページの値は 257 のまま残る。256 の倍数を払い出す前にもう 1 度クラッシュすると、次の起動も 257 を読み、同じ値を払い出す",
+      ],
+    ]);
+    expect(frames.map(({ result }) => result)).toEqual([undefined, undefined, "次に払い出す値は 769"]);
+    // THEN the second crash comes before a multiple of 256 is given out, and the startup reads what the first one wrote back
+    expect(again.map(({ server }) => [server.counter, server.page])).toEqual([
+      [771, 769],
+      [1281, 769],
+      [1281, 1281],
+    ]);
+    expect(again.at(-1)!.server.given.map(({ value }) => value)).toEqual([254, 255, 256, 257, 769, 770]);
+    // THEN a server that has given no value out says nothing about the last one
+    expect(run(startServer(), restart)[1].note).toBe("254 + 2 × 256 = 766");
+  });
+
+  it("loses at a crash what the memory held, and keeps the rows and the values that were given out", () => {
+    return everyOperation(({ operation, before, now, frames }) => {
+      // GIVEN
+      if (operation.kind !== "restart") return;
+
+      // THEN no transaction is in progress or in the middle of its end
+      expect(NAMES.map((name) => [before.transactions[name].state, isEnding(before.transactions[name])])).toEqual(
+        NAMES.map(() => ["not-started", false]),
+      );
+      // THEN the counter goes on past every value that was given out, and the page has it before the next one
+      expect(rulesOf(frames)).toEqual(STARTUP);
+      expect([now.counter, now.page, now.numberLimit]).toEqual(NAMES.map(() => before.page + 2 * 256));
+      expect(now.given.every(({ value }) => value < now.counter)).toBe(true);
+      expect(frames[1].server.page).toBe(before.page);
+      // THEN only the sessions are gone
+      expect(NAMES.map((name) => now.transactions[name])).toEqual(NAMES.map(() => startServer().transactions.T1));
+      expect([now.rows, now.nextRow, now.given]).toEqual([before.rows, before.nextRow, before.given]);
+      expect([now.ids, now.table, now.numbers, now.waiting]).toEqual([[], [], [], []]);
     });
   });
 
   it("keeps a read-only transaction out of the lists, and ends it without the redo log", () => {
     return everyOperation(({ operation, now, frames }) => {
+      if (operation.kind === "restart") return;
       for (const name of NAMES) {
         // GIVEN
         const { id, state, ending } = now.transactions[name];
         if (state === "not-started" || id !== 0) continue;
 
+        // WHEN the steps at which it is read-only, which are not those of the commit before its BEGIN
+        const own = frames.filter(({ server }) => name === operation.by && isReadOnly(server.transactions[name]));
+
         // THEN
-        if (name === operation.by) expect(frames.flatMap(({ path }) => path)).toEqual([]);
+        expect(own.flatMap(({ path }) => path)).toEqual([]);
         expect(now.table.some((one) => one.name === name)).toBe(false);
         expect(now.numbers.some((one) => one.name === name)).toBe(false);
         expect(ending?.steps ?? []).not.toContain("commit-mini-transaction");
@@ -243,6 +327,14 @@ describe("run", () => {
         [begin("T2"), change("T2", "update", 10), begin("T1")],
         "行 10 の値は 100 (ID 253 が書いたバージョン)",
       ],
+      "a change that was committed after a BEGIN, before the first read": [
+        [begin("T1"), change("T2", "update", 10), end("T2"), ...commit("T2", 8)],
+        "行 10 の値は 101 (ID 254 が書いたバージョン)",
+      ],
+      "a change that was committed after a start with a consistent snapshot": [
+        [snapshot("T1"), change("T2", "update", 10), end("T2"), ...commit("T2", 8)],
+        "行 10 の値は 100 (ID 253 が書いたバージョン)",
+      ],
     };
 
     for (const [title, [before, expected]] of Object.entries(cases)) {
@@ -284,6 +376,44 @@ describe("run", () => {
     );
   });
 
+  it("commits the transaction in progress before a BEGIN, and goes on with the BEGIN right after the last step", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind === "restart") return;
+      const { by, kind } = operation;
+      const was = before.transactions[by];
+      const isBegin = kind === "begin" || kind === "begin-with-snapshot";
+      const waited = kind === "commit" && !isEnding(now.transactions[by]) ? was.ending?.begin : undefined;
+
+      // WHEN
+      const { state, id, isInBegin, view, ending, ...one } = now.transactions[by];
+
+      // THEN a BEGIN with a transaction in progress begins the commit, and changes nothing else
+      if (isBegin && was.state === "active") {
+        expect([ending?.kind, ending?.begin, ending?.done]).toEqual(["commit", kind, 0]);
+        expect([state, id, isInBegin, view, one.undo, one.locks]).toEqual([
+          "active",
+          was.id,
+          true,
+          was.view,
+          was.undo,
+          was.locks,
+        ]);
+        return;
+      }
+      const entered = isBegin ? kind : waited;
+      if (entered === undefined) return;
+
+      // THEN only the one with a consistent snapshot starts the transaction, with a Read View and without an ID
+      const isStarted = entered === "begin-with-snapshot";
+      expect([isInBegin, ending, state, id]).toEqual([true, undefined, isStarted ? "active" : "not-started", 0]);
+      expect(view).toEqual(
+        isStarted ? { creator: 0, active: now.ids, hiddenFrom: now.counter, numberLimit: now.numberLimit } : undefined,
+      );
+      expect([one.undo, one.locks, one.statement]).toEqual([[], [], undefined]);
+    });
+  });
+
   it("undoes a statement alone down to the savepoint, and keeps the locks and the state", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
@@ -297,6 +427,51 @@ describe("run", () => {
       expect([undone.next, undone.savepoint, undone.state]).toEqual([savepoint, savepoint, "active"]);
       expect(undone.locks.map(({ row }) => row)).toEqual(locks.map(({ row }) => row));
       expect(undone.locks.every(({ kind }, at) => kind === locks[at].kind || locks[at].kind === "implicit")).toBe(true);
+    });
+  });
+
+  it("undoes at a timeout the statement that waited alone, and takes its waiting lock out of the queue", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "timeout") return;
+      const { by } = operation;
+      const { isInBegin, undo: records, locks, state } = before.transactions[by];
+      expect(before.waiting.map(({ name }) => name)).toContain(by);
+
+      // WHEN
+      const undone = now.transactions[by];
+
+      // THEN
+      expect(now.waiting.map(({ name }) => name)).not.toContain(by);
+      expect([undone.wait, undone.statement, undone.undo, undone.locks]).toEqual([
+        undefined,
+        undefined,
+        records,
+        locks,
+      ]);
+      expect([undone.state, undone.ending?.kind, undone.ending?.done]).toEqual(
+        isInBegin ? [state, undefined, undefined] : [state, "rollback", 0],
+      );
+    });
+  });
+
+  it("begins the rollback of the whole transaction when the connection is lost, also in the middle of a statement", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "disconnect") return;
+      expect(before.transactions[operation.by].state).toBe("active");
+
+      // WHEN
+      const { ending, statement, state } = now.transactions[operation.by];
+
+      // THEN
+      expect([ending?.kind, ending?.steps[0], ending?.done, statement, state]).toEqual([
+        "rollback",
+        "undo",
+        0,
+        undefined,
+        "active",
+      ]);
     });
   });
 
@@ -322,7 +497,7 @@ describe("run", () => {
       fc.property(moves, (list) => {
         // GIVEN
         const passed: Record<Name, Frame[]> = { T1: [], T2: [], T3: [] };
-        play(list, ({ operation, frames, now }) => {
+        play(list, ({ operation, frames, before, now }) => {
           if (operation.kind !== "commit") return;
           const { by } = operation;
           passed[by].push(...frames);
@@ -331,8 +506,8 @@ describe("run", () => {
           // WHEN
           const shown = passed[by].flatMap(({ path }) => path.map(({ step }) => step));
 
-          // THEN
-          const isWritten = now.transactions[by].ending?.steps.includes("write-undo-state");
+          // THEN the end is that of before the last step, since a BEGIN that it came before puts it away
+          const isWritten = before.transactions[by].ending?.steps.includes("write-undo-state");
           expect(shown).toHaveLength(isWritten ? Object.keys(flows.commit.steps).length : 0);
           expect(missingEdgesIn(flows, passed[by])).toEqual([]);
           passed[by] = [];
@@ -402,6 +577,22 @@ describe("run", () => {
       ],
       ["ステートメントだけを戻す", "T1 は進行中のまま、行ロックも持ち続ける", [254], []],
       ["挿入だけのトランザクションは番号を取らない", "T1 のコミットが終わった", [], []],
+      [
+        "進行中のトランザクションがあるときに BEGIN をする",
+        "T1 の次のステートメントが、トランザクションを始める",
+        [],
+        [],
+      ],
+      ["読む前に作った Read View で読む", "行 10 の値は 100 (ID 253 が書いたバージョン)", [], []],
+      [
+        "ロック待ちのタイムアウトでは、ステートメントだけを戻す",
+        "T2 は進行中のまま、行ロックも持ち続ける",
+        [254, 255],
+        [],
+      ],
+      ["接続が切れると、トランザクション全体を戻す", "T1 のロールバックが終わった", [], []],
+      ["クラッシュして起動すると、カウンタはページの値の先から始まる", "次に払い出す値は 769", [], []],
+      ["続けてクラッシュしても、払い出す値は重ならない", "次に払い出す値は 1281", [], []],
     ]);
   });
 
@@ -451,6 +642,53 @@ describe("run", () => {
         "reuse",
         "sync-after-release durable-commit",
       ],
+      "進行中のトランザクションがあるときに BEGIN をする": [
+        "begin-commits-previous",
+        "number-timing number-before-state one-counter",
+        "number-before-state",
+        "commit-point",
+        "committed-state leave-order stay-in-numbers",
+        "leave-order stay-in-numbers",
+        "release-after-committed",
+        "",
+        "reuse",
+        "sync-after-release durable-commit",
+        "begin-does-not-start",
+      ],
+      "読む前に作った Read View で読む": [
+        "consistent-snapshot read-only-not-in-list",
+        "consistent-snapshot copy-ids smallest-number",
+        "number-timing number-before-state one-counter",
+        "number-before-state",
+        "commit-point",
+        "committed-state leave-order stay-in-numbers",
+        "leave-order stay-in-numbers",
+        "release-after-committed",
+        "",
+        "reuse",
+        "sync-after-release durable-commit",
+        "",
+      ],
+      "ロック待ちのタイムアウトでは、ステートメントだけを戻す": [
+        "",
+        "rollback-range/rows.2 timeout-rollback-config",
+        "rollback-instruction statement-rollback-keeps-locks",
+      ],
+      "接続が切れると、トランザクション全体を戻す": [
+        "rollback-on-disconnect",
+        "same-rollback rollback-order whole-rollback-bound",
+        "whole-rollback-end number-timing number-before-state one-counter",
+        "whole-rollback-end number-before-state",
+        "commit-point",
+        "committed-state leave-order stay-in-numbers",
+        "leave-order stay-in-numbers",
+        "release-after-committed",
+        "",
+        "whole-rollback-sync",
+        "reuse whole-rollback-sync",
+      ],
+      "クラッシュして起動すると、カウンタはページの値の先から始まる": STARTUP,
+      "続けてクラッシュしても、払い出す値は重ならない": STARTUP,
     });
   });
 
@@ -492,6 +730,29 @@ describe("run", () => {
         [begin("T1"), read("T1", 10), end("T1")],
         commit("T1", 3),
         [`commit-without-write ${order}/rows.1 committed-state`, `${order}/rows.1`, `${order}/rows.1 reuse`],
+      ],
+      "a BEGIN with a transaction in progress that only had a Read View": [
+        [begin("T1"), read("T1", 10), end("T1")],
+        [begin("T1"), ...commit("T1", 3)],
+        [
+          "begin-commits-previous",
+          `commit-without-write ${order}/rows.1 committed-state`,
+          `${order}/rows.1`,
+          `${order}/rows.1 reuse`,
+          "begin-does-not-start",
+        ],
+      ],
+      "a start with a consistent snapshot with a transaction in progress that such a start began": [
+        [snapshot("T1")],
+        [snapshot("T1"), ...commit("T1", 3)],
+        [
+          "begin-commits-previous",
+          `commit-without-write ${order}/rows.1 committed-state`,
+          `${order}/rows.1`,
+          `${order}/rows.1 reuse`,
+          "consistent-snapshot read-only-not-in-list",
+          "consistent-snapshot copy-ids smallest-number",
+        ],
       ],
       "an exclusive lock without a change": [
         [begin("T1")],
@@ -556,6 +817,22 @@ describe("run", () => {
         [begin("T1"), read("T1", 10)],
         rollBack("T1", 4),
         [
+          "",
+          `whole-rollback-end commit-without-write ${order}/rows.1 committed-state`,
+          `${order}/rows.1`,
+          `${order}/rows.1 reuse`,
+        ],
+      ],
+      "a timeout outside a BEGIN": [
+        [begin("T1"), change("T1", "update", 10), change("T2", "update", 10)],
+        [timeOut("T2")],
+        ["rollback-range/rows.2 timeout-rollback-config", "rollback-instruction statement-rollback-outside-begin"],
+      ],
+      "a lost connection of a transaction without a change": [
+        [begin("T1"), read("T1", 10)],
+        [disconnect("T1"), ...rollBack("T1", 4)],
+        [
+          "rollback-on-disconnect",
           "",
           `whole-rollback-end commit-without-write ${order}/rows.1 committed-state`,
           `${order}/rows.1`,
@@ -731,7 +1008,36 @@ describe("run", () => {
       ],
       "nothing to undo": [
         [begin("T1"), read("T1", 10), undo("T1")],
+        ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+      ],
+      "nothing to undo in a whole transaction": [
+        [begin("T1"), read("T1", 10), ...rollBack("T1")],
         ["戻す undo ログレコードは無い", "このトランザクションの変更で、戻していないものは無い"],
+      ],
+      "a lost connection": [
+        [begin("T1"), change("T1", "update", 10), disconnect("T1")],
+        [
+          "接続が切れ、トランザクション全体のロールバックを始める",
+          "進行中のトランザクションがあるので、ステートメントの途中でも全体を戻す",
+        ],
+      ],
+      "a BEGIN with a transaction in progress": [
+        [...updated("T1", 10), begin("T1")],
+        [
+          "BEGIN を受け取り、進行中のトランザクションのコミットを始める",
+          "進行中のトランザクションがあるので、BEGIN の前にコミットする",
+        ],
+      ],
+      "a start with a consistent snapshot with a transaction in progress": [
+        [...updated("T1", 10), snapshot("T1")],
+        [
+          "START TRANSACTION WITH CONSISTENT SNAPSHOT を受け取り、進行中のトランザクションのコミットを始める",
+          "進行中のトランザクションがあるので、START TRANSACTION WITH CONSISTENT SNAPSHOT の前にコミットする",
+        ],
+      ],
+      "the BEGIN after the last step of the commit before it": [
+        [...updated("T1", 10), begin("T1"), ...commit("T1", 8)],
+        ["BEGIN を受け取る", "ストレージエンジンのトランザクションは、まだ始まらない。状態は未開始のまま"],
       ],
     };
 
@@ -741,6 +1047,96 @@ describe("run", () => {
 
       // THEN
       expect([title, headingOf(flows, frame), frame.note]).toEqual([title, ...expected]);
+    }
+  });
+
+  it("points at a timeout at the row of the lock wait timeout in the range that an error undoes", () => {
+    // GIVEN
+    const { rows } = rules["rollback-range"] as unknown as { rows: { key: string[]; value: string[] }[] };
+    const waiting = [begin("T1"), change("T1", "update", 10), begin("T2"), change("T2", "update", 10)];
+
+    // WHEN
+    const [{ rules: shown }] = framesOf(waiting, [timeOut("T2")]);
+    const part = shown.find(({ rule }) => rule === "rollback-range")?.part;
+
+    // THEN
+    expect(rows[Number(part?.replace("rows.", "")) - 1]).toMatchObject({
+      key: ["ロック待ちのタイムアウト"],
+      value: ["既定ではステートメントだけ"],
+    });
+  });
+
+  it("says after the rollback of a statement that the row locks stay only when the transaction has one", () => {
+    // GIVEN
+    const cases: Record<string, [Operation[], string]> = {
+      "no lock": [[begin("T1"), read("T1", 10)], "T1 は進行中のまま"],
+      "an implicit lock alone": [
+        [begin("T1"), change("T1", "insert", 50), end("T1"), read("T1", 10)],
+        "T1 は進行中のまま",
+      ],
+      "a record lock": [[begin("T1"), read("T1", 10, "S")], "T1 は進行中のまま、行ロックも持ち続ける"],
+    };
+
+    for (const [title, [before, result]] of Object.entries(cases)) {
+      // WHEN
+      const frames = framesOf(before, [undo("T1")]);
+
+      // THEN
+      expect([title, frames.at(-1)?.result]).toEqual([title, result]);
+    }
+  });
+
+  it("says at a timeout whose wait ends with it, and undoes the statement by where the transaction is", () => {
+    // GIVEN
+    const left = "待つ時間が上限を越えたので、待っている行ロックを待機キューから外す。";
+    const alone = "既定では、待っていたステートメントだけを戻す";
+    const held = [begin("T1"), change("T1", "update", 10)];
+    const shared = [begin("T1"), read("T1", 10, "S"), end("T1")];
+    const cases: Record<string, [Operation[], [string, string | undefined][], string]> = {
+      "in a BEGIN": [
+        [...held, begin("T2"), change("T2", "update", 10)],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
+          ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+        ],
+        "T2 は進行中のまま",
+      ],
+      "in a BEGIN with a row lock of an earlier statement": [
+        [...held, begin("T2"), change("T2", "update", 30), end("T2"), change("T2", "update", 10)],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
+          ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+        ],
+        "T2 は進行中のまま、行ロックも持ち続ける",
+      ],
+      "outside a BEGIN": [
+        [...held, change("T2", "update", 10)],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
+          [
+            "ステートメントのロールバックの指示を受け、トランザクション全体のロールバックを始める",
+            "BEGIN の外なので、ステートメントのロールバックがトランザクション全体のロールバックになる",
+          ],
+        ],
+        "T2 のロールバックを、1 ステップずつ進められる",
+      ],
+      "with a lock that waited behind it alone": [
+        [...shared, begin("T2"), change("T2", "update", 10), begin("T3"), read("T3", 10, "S")],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}T3 の待ちが終わり、続きを進められる。${alone}`],
+          ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+        ],
+        "T2 は進行中のまま",
+      ],
+    };
+
+    for (const [title, [before, steps, result]] of Object.entries(cases)) {
+      // WHEN
+      const frames = framesOf(before, [timeOut("T2")]);
+
+      // THEN
+      expect([title, frames.map((frame) => [headingOf(flows, frame), frame.note])]).toEqual([title, steps]);
+      expect([title, frames.at(-1)?.result]).toEqual([title, result]);
     }
   });
 
@@ -767,6 +1163,30 @@ describe("run", () => {
           [
             "Read View を作る",
             "ID の配列 [] をコピーする。トランザクション番号の下限は、番号の一覧が空になった時点の、次に払い出す値 254",
+          ],
+        ],
+      ],
+      "a start with a consistent snapshot": [
+        updated("T2", 10),
+        snapshot("T1"),
+        [
+          [
+            "START TRANSACTION WITH CONSISTENT SNAPSHOT を受け取り、T1 のトランザクションを始める",
+            "BEGIN と違い、最初のステートメントを待たずに始める。読み書きに切り替わっていないので、ID は 0 のまま。一覧に入らない",
+          ],
+          [
+            "Read View を作る",
+            "ID の配列 [254] をコピーする。トランザクション番号の下限は、番号の一覧が空になった時点の、次に払い出す値 254",
+          ],
+        ],
+      ],
+      "a read after a start with a consistent snapshot": [
+        [snapshot("T1")],
+        read("T1", 10),
+        [
+          [
+            "行 10 の、Read View から見えるバージョンを読む",
+            "前に作った Read View を使う。最も新しいバージョンが見える",
           ],
         ],
       ],
@@ -852,7 +1272,7 @@ describe("run", () => {
 
     // THEN
     expect(frames.map(({ server }) => [server.transactions.T3.id, server.page])).toEqual([
-      [256, undefined],
+      [256, 254],
       [256, 257],
       [256, 257],
     ]);
@@ -877,21 +1297,47 @@ describe("run", () => {
     const shared = [begin("T1"), read("T1", 10, "S"), end("T1"), begin("T2"), read("T2", 10, "S"), end("T2")];
     const cases: [Operation[], Operation[]][] = [
       [[], [end("T1"), undo("T1"), goOn("T1"), ...commit("T1"), ...rollBack("T1"), change("T1", "insert", 40)]],
-      [[begin("T1")], [begin("T1"), ...commit("T1"), ...rollBack("T1"), read("T1", 30), change("T1", "insert", 60)]],
+      [[begin("T1")], [...both("T1"), ...commit("T1"), ...rollBack("T1"), read("T1", 30), change("T1", "insert", 60)]],
       [
         [begin("T1"), change("T1", "update", 10), begin("T2"), change("T2", "update", 10)],
-        [begin("T1"), ...commit("T1"), read("T1", 10), goOn("T2"), end("T2"), undo("T2"), ...rollBack("T2")],
+        [...both("T1"), ...commit("T1"), read("T1", 10), goOn("T2"), end("T2"), undo("T2"), ...rollBack("T2")],
       ],
       [
         [begin("T1"), change("T1", "update", 10), end("T1"), ...commit("T1")],
-        [...rollBack("T1"), begin("T1"), read("T1", 10), end("T1")],
+        [...rollBack("T1"), ...both("T1"), read("T1", 10), end("T1")],
       ],
+      [[snapshot("T1")], [end("T1"), undo("T1"), goOn("T1")]],
       [
         [begin("T1"), ...changes],
         [change("T1", "update", 20), change("T1", "insert", 50)],
       ],
       [[...shared, change("T1", "update", 10)], [change("T2", "update", 10)]],
-      [[begin("T1"), read("T1", 10), end("T1")], [begin("T1")]],
+      [[], [timeOut("T1"), disconnect("T1")]],
+      [[begin("T1")], [timeOut("T1"), disconnect("T1")]],
+      [
+        [begin("T1"), change("T1", "update", 10), begin("T2"), change("T2", "update", 10)],
+        [timeOut("T1"), disconnect("T2")],
+      ],
+      [
+        [begin("T1"), change("T1", "update", 10), end("T1"), ...commit("T1")],
+        [timeOut("T1"), disconnect("T1")],
+      ],
+      [
+        [
+          begin("T1"),
+          change("T1", "update", 10),
+          end("T1"),
+          begin("T2"),
+          change("T2", "update", 10),
+          ...commit("T1", 5),
+        ],
+        [timeOut("T2"), disconnect("T2")],
+      ],
+      [[begin("T1"), read("T1", 10)], both("T1")],
+      [[begin("T1"), read("T1", 10)], [restart]],
+      [[snapshot("T2")], [restart]],
+      [[begin("T1"), change("T1", "update", 10), end("T1"), ...commit("T1", 7)], [restart]],
+      [[begin("T1"), change("T1", "update", 10), end("T1"), ...rollBack("T1", 8)], [restart]],
     ];
 
     for (const [before, refused] of cases) {
