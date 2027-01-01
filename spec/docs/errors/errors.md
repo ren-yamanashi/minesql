@@ -222,7 +222,7 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
   - 例: `Incorrect usage of ALGORITHM=INSTANT and LOCK=NONE/SHARED/EXCLUSIVE`
 - 1832 と 1833 は、変更の後も外部キーのカラムと参照先のカラムの型が合う `MODIFY COLUMN` で返す (e.g. `VARCHAR` の最大の長さを縮める変更)
   - 型が合わなくなる変更は、3780 になる
-  - `ALGORITHM=INPLACE` か `ALGORITHM=INSTANT` を指定していれば、1846 になる
+  - `ALGORITHM=INPLACE` か `ALGORITHM=INSTANT` を指定しているか、方式を指定せずに `LOCK=NONE` を指定していれば、1846 になる
   - `%-.192s` には順に、カラムの名前、外部キーの名前が入る
   - 1833 の最後の `%-.192s` には、外部キーを持つテーブルの名前が「スキーマ名.テーブル名」の形で入る
   - 例: `Cannot change column 'v': used in a foreign key constraint 'fk2' of table 'db1.c'`

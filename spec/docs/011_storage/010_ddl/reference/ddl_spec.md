@@ -101,7 +101,7 @@
   - INSTANT で行うと判定した後は、`LOCK` の値を検査しない: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17667-L17684)
   - `LOCK=EXCLUSIVE` と `LOCK=SHARED` では、定義を書き換える前に、許さない操作を止めるメタデータロックを取る: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L13624-L13631)、[sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L13666-L13672)
 - 外部キーのカラムと参照先のカラムの型が合う条件: [rem0cmp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L119-L155)
-  - 外部キーを定義するとき: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L7004-L7010)
+  - 外部キーを定義するとき: [自分のテーブルを参照するとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L7004-L7010)、[他のテーブルを参照するとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L7105-L7111)
   - 外部キーのカラムの型を変えるとき: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L7396-L7403)
   - 他のテーブルの外部キーが参照するカラムの型を変えるとき: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L9818-L9826)
 - 外部キーのカラムの `DROP COLUMN` をエラーにする: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L14358-L14361)

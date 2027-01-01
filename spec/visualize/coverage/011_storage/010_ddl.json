@@ -204,10 +204,10 @@
     "pages": ["ddl-overview", "ddl-alter-operate", "ddl-build-operate", "ddl-inplace-operate"]
   },
   "rules.release-filling-page": {
-    "reason": "Left out: the simulation of the build of an index says that it draws no latch, and its table of the differences states the rule"
+    "pages": ["ddl-build-operate"]
   },
   "rules.list-filling-page": {
-    "reason": "Left out: the simulation of the build of an index says that it puts a page of the leaf nodes in the flush list when the page ends, and its table of the differences states the rule"
+    "pages": ["ddl-build-operate"]
   },
   "rules.bulk-load-no-redo": {
     "pages": ["ddl-inplace-operate", "ddl-questions", "ddl-alter-operate", "ddl-build-operate"]

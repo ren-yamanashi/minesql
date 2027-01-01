@@ -190,6 +190,18 @@ describe("read", { timeout: 60_000 }, () => {
     expect(indexAfter([advance, remove, advance])?.rowLogId).toBeUndefined();
   });
 
+  it("keeps on the index the largest of the IDs of the insertions that the row log had", () => {
+    // GIVEN
+    const first: Operation = { by: "T1", kind: "insert", key: 50, value: 18 };
+    const second: Operation = { by: "T2", kind: "insert", key: 60, value: 19 };
+
+    // WHEN
+    const { index } = after(startServer(), [advance, first, second, advance]);
+
+    // THEN
+    expect(index).toMatchObject({ trxId: 101, rowLogId: 103 });
+  });
+
   it.each<[string, Server, Operation]>([
     ["opens a second Read View", after(startServer(), [openView]), openView],
     ["ends without a start", startServer(), endReader],
