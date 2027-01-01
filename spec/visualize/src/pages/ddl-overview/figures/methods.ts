@@ -54,7 +54,7 @@ export const methodsFigure: Figure = {
     { x: 40, y: INSTANT + 86, text: "ADD COLUMN、DROP COLUMN、RENAME COLUMN" },
     { x: OLD, y: INSTANT + 86, text: "追加より前の行を読むときは、定義に控えた既定値を値にする" },
     { x: 40, y: KEPT + 86, text: "ADD INDEX、ADD UNIQUE、DROP INDEX、DROP FOREIGN KEY" },
-    { x: 40, y: KEPT + 108, text: "VARCHAR か VARBINARY の長さを伸ばすだけの MODIFY COLUMN" },
+    { x: 40, y: KEPT + 108, text: "長さを伸ばすだけか、VARCHAR を VARBINARY に変える MODIFY COLUMN" },
     { x: OLD, y: KEPT + 86, text: "DROP INDEX では、作らずに、そのインデックスの B+Tree を解放する" },
     { x: OLD, y: KEPT + 108, text: "DROP FOREIGN KEY と MODIFY COLUMN では、作らずに、定義だけを書き換える" },
     { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY (DROP PRIMARY KEY と同時に指定)" },

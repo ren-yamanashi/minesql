@@ -135,8 +135,11 @@ export const changes: readonly Change[] = [
     row: "`DROP PRIMARY KEY`",
     way: "rebuild",
     made: "新しいテーブル",
-    exceptions: ["ADD PRIMARY KEY を同時に指定しなければ、エラーにする"],
-    exceptionRules: [{ rule: "drop-primary-key" }],
+    exceptions: [
+      "ADD PRIMARY KEY を同時に指定しなければ、エラーにする",
+      "AUTO_INCREMENT のカラムをキーの先頭に持つインデックスがなくなるときは、エラーにする",
+    ],
+    exceptionRules: [{ rule: "drop-primary-key" }, { rule: "auto-increment-key" }],
     rules: [],
     mysql: {
       short: "DROP PRIMARY KEY だけを指定してもエラーにせず、COPY で行う",
