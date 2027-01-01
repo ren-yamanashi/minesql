@@ -11,10 +11,16 @@ const FILLS: Readonly<Record<Way, string | undefined>> = {
   copy: "サーバーがコピーする",
 };
 
+/** What a change that only rewrites the definition rewrites in it. */
+const REWRITTEN: Readonly<Record<string, string>> = {
+  varchar: "定義の長さだけを書き換える",
+  varbinary: "定義の型と長さだけを書き換える",
+};
+
 /** What the change does to the definition, to the rows, and to what it makes. */
 export function MethodPicture({ change: { id, made, freed }, way }: { change: Change; way: Way }) {
   const isKept = way === "instant" || way === "in-place";
-  const definition = id === "varchar" ? "定義の長さだけを書き換える" : "新しい定義に変える";
+  const definition = REWRITTEN[id] ?? "新しい定義に変える";
   const rows = isKept ? "行は書き換えない" : "元のテーブルの行を読む";
   const none = freed ?? "新しく作るものはない";
   return (

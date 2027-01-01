@@ -176,14 +176,18 @@ flowchart LR
       - 主キーを持つテーブルへの `ADD PRIMARY KEY` は、`DROP PRIMARY KEY` と同時に指定しなければエラーにする
     - `DROP PRIMARY KEY`: `ADD PRIMARY KEY` と同時に指定すれば INPLACE でテーブルを作り直し、単独なら COPY
     - `MODIFY COLUMN` による型の変更: COPY
-    - `MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更: INPLACE で、定義の長さだけを書き換える
+      - `VARCHAR` を `VARBINARY` に変える変更は、次の 2 つをどちらも満たせば、INPLACE で定義の型と長さだけを書き換える
+        - 変更後のテーブルのどのインデックスのキーにも、そのカラムが入っていない
+        - 最大のバイト数の変わり方が、下の INPLACE にならない条件に当たらない
+    - `MODIFY COLUMN` で `VARCHAR` か `VARBINARY` の最大のバイト数を伸ばすだけの変更: INPLACE で、定義の長さだけを書き換える
     - `MODIFY COLUMN` で NULL を許すかどうかだけを変える変更: INPLACE で、テーブルを作り直す
       - strict モードでないときに NULL を許さない定義にする変更と、主キーに昇格した UNIQUE キーのカラムに NULL を許す変更は COPY
     - `ADD FOREIGN KEY`: 外部キーの検査が有効なら COPY で、既存の行を検査する
     - `DROP FOREIGN KEY`: INPLACE で、テーブルを作り直さず、定義だけを書き換える
-  - VARCHAR の長さの変更が INPLACE にならない条件は次の 2 つ
+  - `VARCHAR` と `VARBINARY` の長さの変更が INPLACE にならない条件は次の 2 つ
     - 最大のバイト数を縮めるとき
     - 最大のバイト数が 255 バイト以下から 256 バイト以上に変わるとき (長さを表すバイト数が変わるため)
+    - 例: `VARCHAR(10)` (最大 40 バイト) から `VARBINARY(40)` への変更は INPLACE で、`VARBINARY(39)` への変更は COPY
   - `ADD COLUMN` / `DROP COLUMN` は、次のときに INSTANT にせず、INPLACE でテーブルを作り直す
     - `ALGORITHM=INPLACE` を指定したとき
     - 方式の指定がなく、テーブルが空のとき (行バージョンを進めないため)
@@ -193,6 +197,21 @@ flowchart LR
     - 行バージョンが上限に達しているとき
     - 行の最大の大きさが上限を超えうるとき
   - `ALGORITHM=INSTANT` を指定していて上の後ろの 3 つに当たるときは、エラーにする
+  - `AUTO_INCREMENT` のカラムを足す `ADD COLUMN` は、INSTANT にせず、既存の行に値を振る
+    - 同じ `ALTER TABLE` で、足すカラムをキーの先頭に持つインデックスも足さなければならない
+      - 足さないときと、テーブルに `AUTO_INCREMENT` のカラムが既にあるときは、エラーにする
+    - INPLACE では、テーブルを作り直す走査が、行を読んだ順に値を振る
+      - 1 行目に振る値は、開始値と増分がどちらも 1 なら 1
+        - どちらかが 1 より大きければ、採番の式の最初の値を 0、欲しい数を 1 として計算した次のカウンタ ([ストレージエンジンの境界](../001_boundary/README.md))
+      - 2 行目からは、前の行に振った値を式の最初の値として、同じように計算した次のカウンタを振る
+      - カラムの型の最大値を振った後に、値を振る行が残っていれば、エラーにする
+    - COPY では、中間テーブルに行を挿入するたびに、挿入の採番と同じ手順で値を振る
+    - `ALTER TABLE` の後のカウンタは、最後に振った値の次に振る値にする
+    - `ALGORITHM=INSTANT` を指定したときは、エラーにする
+    - 例: 主キー `id` が 10、20、30 の 3 行を持つテーブルに、`AUTO_INCREMENT` のカラム `seq` と `UNIQUE (seq)` を足す
+      - 開始値と増分が 1 のとき、`id` が 10、20、30 の行の `seq` は 1、2、3 になり、カウンタは 4 になる
+      - 開始値が 5、増分が 10 のとき、INPLACE では 15、25、35 を振り、カウンタは 45 になる
+      - 開始値が 5、増分が 10 のとき、COPY では 5、15、25 を振り、カウンタは 35 になる
   - `RENAME COLUMN` だけの変更は、そのカラムを他のテーブルの外部キーが参照していれば、INSTANT にせず INPLACE で行う
   - 1 つの `ALTER TABLE` に INSTANT でできない変更が 1 つでもあれば、全体を INSTANT にしない
     - COPY でしかできない変更が 1 つでもあれば、全体を COPY で行う
@@ -217,6 +236,8 @@ flowchart LR
       - `ADD FOREIGN KEY` は、参照先のテーブルにも、読み取りだけを許す
   - 許せない操作を許す `LOCK` の指定は、エラーにする (e.g. COPY で行う `ALTER TABLE` への `LOCK=NONE`)
   - `ALGORITHM=INSTANT` と一緒に指定できる `LOCK` の値は、`LOCK=DEFAULT` だけ
+    - `ALGORITHM` を指定せずに INSTANT で行う `ALTER TABLE` には、`LOCK` のどの値も指定できる
+    - `LOCK=SHARED` と `LOCK=EXCLUSIVE` を指定したときは、許さない操作を、定義を書き換える前から止める
   - INPLACE で行う `ALTER TABLE` は、書き込みを許さないとき、他のトランザクションの書き込みを止めて行う
   - 外部キーのカラムと参照先のカラムは、型が合わなければならない
     - 型が合うのは、次のどれかのとき

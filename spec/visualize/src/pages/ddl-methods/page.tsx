@@ -32,7 +32,8 @@ export default function DdlMethodsPage() {
           <h2>他のトランザクションに許す操作</h2>
           <p>
             ALTER TABLE の間に、他のトランザクションがテーブルを読み書きできるかは、方式で決まり、LOCK
-            で狭められる。指定が及ぶのは、COPY が行をコピーする間と、INPLACE の本体の段の間
+            で狭められる。指定が及ぶのは、COPY が行をコピーする間と、INPLACE の本体の段の間。INSTANT
+            では、許さない操作を、定義を書き換える前から止める
           </p>
           <LockTable />
           {LOCK_RULES.map((id) => (

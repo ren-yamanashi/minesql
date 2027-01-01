@@ -311,6 +311,9 @@
   "rules.varchar-length": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
+  "rules.varchar-to-varbinary": {
+    "pages": ["ddl-methods"]
+  },
   "rules.instant-fallback": {
     "pages": ["ddl-questions", "ddl-methods", "ddl-alter-operate"]
   },
@@ -319,6 +322,24 @@
   },
   "rules.visible-column-limit": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
+  },
+  "rules.add-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.auto-increment-key": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.auto-increment-with-instant": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.inplace-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.copy-auto-increment": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.counter-after-alter": {
+    "pages": ["ddl-methods"]
   },
   "rules.rename-referenced-column": {
     "pages": ["ddl-methods", "ddl-alter-operate"]

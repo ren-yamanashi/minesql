@@ -1,6 +1,7 @@
 import type { Difference } from "../buffer-questions/tables";
 import { places } from "../ddl-questions/places";
-import { LARGER_ROW, MATCHING_TYPES, MATCHING_TYPES_SHORT, NO_PROMOTION, NOT_HAD } from "./unlike-mysql";
+import { modifyColumn } from "./modify-column";
+import { LARGER_ROW, MATCHING_TYPES, NO_PROMOTION, NOT_HAD } from "./unlike-mysql";
 
 const { ruleOf } = places.rules;
 
@@ -56,6 +57,7 @@ export const changes: readonly Change[] = [
       "ADD COLUMN と DROP COLUMN は、テーブルが空のときや、カラムの数などの上限に当たるときは、INPLACE でテーブルを作り直す",
       "作り直した後のテーブルでも、行の最大の大きさが上限を超えるときは、エラーにする",
       "INSTANT で消したカラムを除いても、カラムの数が上限の 1017 を超えるときは、どの方式でもエラーにする",
+      "ADD COLUMN で AUTO_INCREMENT のカラムを足すときは、INPLACE でテーブルを作り直す",
       "RENAME COLUMN は、他のテーブルの外部キーがそのカラムを参照していれば、INPLACE で行う",
       "DROP COLUMN は、外部キーのカラムか、外部キーが参照するカラムを消すなら、エラーにする",
     ],
@@ -71,6 +73,7 @@ export const changes: readonly Change[] = [
       },
       { rule: "visible-column-limit" },
       { rule: "instant-error" },
+      { rule: "add-auto-increment" },
       { rule: "rename-referenced-column" },
       { rule: "drop-foreign-key-column" },
     ],
@@ -146,46 +149,7 @@ export const changes: readonly Change[] = [
       ],
     },
   },
-  {
-    id: "type",
-    row: "`MODIFY COLUMN` による型の変更",
-    way: "copy",
-    made: "中間テーブル",
-    exceptions: [
-      "VARCHAR の最大のバイト数を伸ばすだけの変更は、INPLACE で行うことがある",
-      "外部キーのカラムか参照先のカラムの型を、合わない型に変えるときは、方式を決める前にエラーにする",
-      "COPY で行うとき、外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
-    ],
-    exceptionRules: [
-      { rule: "varchar-length" },
-      { rule: "modify-foreign-key-type" },
-      { rule: "matching-types" },
-      { rule: "copy-foreign-key-column" },
-    ],
-    rules: [],
-    mysql: { short: MATCHING_TYPES_SHORT, differences: [MATCHING_TYPES] },
-  },
-  {
-    id: "varchar",
-    row: "`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更",
-    way: "in-place",
-    exceptions: [
-      "最大のバイト数が 255 バイト以下から 256 バイト以上に変わるときは、COPY で行う",
-      "COPY で行うとき、外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
-    ],
-    exceptionRules: [
-      {
-        rule: "varchar-length",
-        notes: [
-          "INPLACE にしないときは、型の変更と同じく COPY で行う",
-          "256 バイト以上に変わるときに INPLACE にしないのは、長さを表すバイト数が変わるため",
-          "変更前から 256 バイト以上なら、伸ばすだけの変更は INPLACE で行う",
-        ],
-      },
-      { rule: "copy-foreign-key-column" },
-    ],
-    rules: [],
-  },
+  ...modifyColumn,
   {
     id: "add-foreign-key",
     row: "`ADD FOREIGN KEY`",
@@ -213,6 +177,27 @@ export const changes: readonly Change[] = [
     exceptions: [],
     exceptionRules: [],
     rules: [],
+  },
+  {
+    id: "auto-increment",
+    row: "`AUTO_INCREMENT` のカラムを足す `ADD COLUMN`",
+    way: "rebuild",
+    made: "新しいテーブル",
+    exceptions: [
+      "足すカラムをキーの先頭に持つインデックスを同時に足さないときと、テーブルに AUTO_INCREMENT のカラムが既にあるときは、エラーにする",
+      "カラムの型の最大値を振った後に、値を振る行が残っていれば、エラーにする",
+    ],
+    exceptionRules: [{ rule: "auto-increment-key" }, { rule: "auto-increment-with-instant" }],
+    rules: [
+      { rule: "add-auto-increment" },
+      {
+        rule: "inplace-auto-increment",
+        notes: ["採番の式は、挿入の採番で次のカウンタを計算する式。開始値と増分は、サーバーの設定"],
+      },
+      { rule: "copy-auto-increment" },
+      { rule: "counter-after-alter" },
+      { rule: "allowed-operations", part: "cases.2" },
+    ],
   },
   {
     id: "nullability",

@@ -15,16 +15,17 @@ const LET: Readonly<Record<Lock, Operations>> = { NONE: "all", SHARED: "read", E
 
 export type Maker = {
   name: string;
-  /** What makes the way allow less. */
+  /** What sets the case apart from the others of the same way. */
   when?: string;
   allowed: Exclude<Operations, "none">;
-  /** Whether a value of LOCK holds for a time of the ALTER TABLE. INSTANT has no such time. */
+  /** Whether the statement can have a value of LOCK other than DEFAULT. */
   isLockable: boolean;
   note?: string;
 };
 
 export const makers: readonly Maker[] = [
-  { name: "INSTANT", allowed: "all", isLockable: false },
+  { name: "INSTANT", when: "ALGORITHM を指定しない", allowed: "all", isLockable: true },
+  { name: "INSTANT", when: "ALGORITHM=INSTANT を指定する", allowed: "all", isLockable: false },
   { name: "INPLACE", allowed: "all", isLockable: true },
   {
     name: "INPLACE",

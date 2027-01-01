@@ -16,7 +16,8 @@ const [BOTH, READ, NONE, ERROR] = ["読み取りと書き込み", "読み取り�
 describe("LockTable", () => {
   it("LOCK=NONE は、書き込みを許せない方式だけでエラーにする", () => {
     // THEN
-    expect(cells.map(([name, , ...under]) => [name, ...under]).slice(1)).toEqual([
+    expect(cells.filter((row) => row.length === 5).map(([name, , ...under]) => [name, ...under])).toEqual([
+      ["INSTANTALGORITHM を指定しない", BOTH, READ, NONE],
       ["INPLACE", BOTH, READ, NONE],
       ["INPLACE足した AUTO_INCREMENT のカラムをキーに含むインデックスがある", ERROR, READ, NONE],
       ["COPY", ERROR, READ, NONE],
@@ -33,15 +34,16 @@ describe("LockTable", () => {
     const allowed = cells.map(([, first]) => first);
 
     // THEN
-    expect(allowed).toEqual([BOTH, BOTH, READ, expect.stringMatching(new RegExp(`^${READ}`))]);
+    expect(allowed).toEqual([BOTH, BOTH, BOTH, READ, expect.stringMatching(new RegExp(`^${READ}`))]);
     expect([copy, autoIncrement].every((text) => text.startsWith(READ))).toBe(true);
     expect(rule.otherwise).toContain(BOTH);
   });
 
-  it("INSTANT では、LOCK=DEFAULT の外の値を 1 つのセルでエラーにする", () => {
+  it("ALGORITHM=INSTANT を指定すると、LOCK=DEFAULT の外の値を 1 つのセルでエラーにする", () => {
     // THEN
-    expect(cells[0]).toHaveLength(3);
-    expect(cells[0][2]).toContain("ALGORITHM=INSTANT と一緒に指定すると、エラー");
+    expect(cells[1]).toHaveLength(3);
+    expect(cells[1][0]).toContain("ALGORITHM=INSTANT を指定する");
+    expect(cells[1][2]).toContain("ALGORITHM=INSTANT と一緒に指定すると、エラー");
   });
 
   it("LOCK の値は、モデルの表の行と同じ", () => {

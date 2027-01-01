@@ -2,6 +2,7 @@ import { href } from "../../route/route";
 import { Versus } from "../buffer-questions/tables";
 import { places } from "../ddl-questions/places";
 import { RuleText } from "../questions/rule-text";
+import { AutoIncrementValues } from "./auto-increment-values";
 import { type Change, methodOf, type Named } from "./changes";
 import { MethodPicture } from "./method-picture";
 import { Coded, nameOf } from "./method-table";
@@ -53,6 +54,12 @@ export function ChangeDetails({ change }: { change: Change }) {
         <section>
           <h3>例: 1 文字が最大 4 バイトの utf8mb4</h3>
           <VarcharLengths />
+        </section>
+      )}
+      {id === "auto-increment" && (
+        <section>
+          <h3>例: 3 行を持つテーブルで振る値</h3>
+          <AutoIncrementValues />
         </section>
       )}
       <Rules title="この方式にならない場合" named={exceptionRules} />
